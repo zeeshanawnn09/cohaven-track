@@ -1,0 +1,811 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CoHaven Track</title><style>*{box-sizing:border-box}body{--bg:#f5f7f6;--card:#fff;--text:#172d26;--muted:#677971;--line:#e3e9e6;--soft:#f7f9f8;--accent:#14664e;--mint:#ddf4e8;--green:#17775c;margin:0;background:var(--bg);color:var(--text);font:14px/1.45 'Inter','Segoe UI',Arial,sans-serif;font-variant-numeric:tabular-nums}
+body.dark{color-scheme:dark;--bg:#11231e;--card:#19352c;--text:#f4faf5;--muted:#aec4b9;--line:#315046;--soft:#213e35;--accent:#a2e9be;--mint:#224b3e;--green:#76cca0}
+button,input,select{font:inherit;color:inherit;min-width:0}button{cursor:pointer;border:none;background:none;padding:0;transition:background .15s,transform .15s}button:active{transform:translateY(1px)}button:disabled{opacity:.6}button:focus-visible,input:focus,select:focus{outline:2px solid #6cbea2;outline-offset:2px}
+svg{vertical-align:middle;flex-shrink:0}h1,h2,p{margin:0}h1{font-size:29px;line-height:1.22;letter-spacing:-1px;font-weight:650}h2{font-size:17px;letter-spacing:-.45px;font-weight:650}b,strong{font-weight:600}small,.sub,p{color:var(--muted)}p{margin:14px 0;line-height:1.65}small{display:block;font-size:12px}input,select,.btn{border:1px solid var(--line);border-radius:9px;background:var(--card);height:39px;padding:0 13px;font-size:13px;font-weight:500}select{max-width:225px}
+.row,.flex,.wrap,.person,.btn,.ib,.link,.nav,.foot,.brand,header,.privacy,.legend,.end,.check,.choice{display:flex;align-items:center;gap:10px}
+.row,header{justify-content:space-between}.wrap{flex-wrap:wrap}.btn,.ib,.link{justify-content:center;white-space:nowrap}.btn{box-shadow:0 1px 2px #153d2910;gap:8px;font-weight:600}.btn:hover,.ib:hover,.choice:hover{background:var(--soft)}.primary{background:#12664d;color:white;border-color:#12664d}.primary:hover{background:#0e533e}.ib{width:32px;height:32px;border-radius:8px;color:var(--muted);display:inline-flex}.link{font-size:13px;font-weight:600;color:var(--accent);gap:6px}.link:hover{text-decoration:underline}
+aside{position:fixed;inset:0 auto 0 0;background:#0d382e;width:228px;color:#e7f4ed;padding:23px 15px 16px;display:flex;flex-direction:column;overflow:auto;z-index:3}
+.brand{font-size:21px;letter-spacing:-.8px;font-weight:650;gap:9px;padding:0 9px 10px}.brand svg{color:#b5edc5;width:30px}.brand span{font-weight:400;margin-left:-4px;color:#adddc4;font-size:18px}
+aside label,.label{text-transform:uppercase;letter-spacing:1.45px;color:#8aafa1;font-size:10px;font-weight:650;margin:24px 13px 10px}.nav{width:100%;flex-shrink:0;border-radius:9px;padding:10px 13px;margin:1px 0;color:#d1e3db;font-weight:500;gap:13px;font-size:14px}.nav:hover,aside .ib:hover{background:#ffffff13}.nav.selected{color:#103e31;background:#b9eccd;font-weight:650}.nav em{margin-left:auto;background:#fff2;padding:1px 6px;border-radius:6px}
+.foot{margin-top:auto;border-top:1px solid #ffffff26;padding:18px 3px 0;font-size:13px}.foot small,.foot .ib{color:#abccbd}.foot .ib{margin-left:auto}.foot b{word-break:break-word}
+.avatar,.tile{width:36px;height:36px;display:inline-grid;place-items:center;border-radius:50%;font-size:12px;font-weight:650;flex-shrink:0}.av0,.tone0{background:#def4e8;color:#116545}.av1{background:#e3edff;color:#3d5d9c}.av2{background:#ffefd7;color:#956112}.av3{background:#ece6fc;color:#7252a1}.av4{background:#ffe5e4;color:#a14850}.tile{border-radius:10px;width:34px;height:34px}
+main{margin-left:228px}header{height:67px;background:var(--card);border-bottom:1px solid var(--line);padding:0 3.3%;font-size:13px}.crumb{color:var(--muted)}[data-act=menu]{display:none}.switch{background:var(--soft);font-size:12px;height:32px;box-shadow:none}
+article{max-width:1620px;margin:auto;padding:30px 3.3% 48px;display:grid;gap:21px;grid-template-columns:minmax(0,1fr)}.heading{margin:1px 0 4px}.sub{margin-top:6px;font-size:13px}.sub span{padding:0 4px}
+section,.payslip,dialog{min-width:0;border-radius:16px;background:var(--card);color:var(--text);border:1px solid var(--line);box-shadow:0 2px 4px #17392d04}
+.cards,.charts,.gallery{display:grid;gap:18px;min-width:0}.cards{grid-template-columns:repeat(4,minmax(0,1fr))}.cards section{padding:19px 21px}.cards .flex{font-size:13px;color:var(--muted);font-weight:550}.cards strong{display:block;letter-spacing:-1px;font-size:clamp(21px,2vw,31px);line-height:1.25;overflow-wrap:anywhere;margin:12px 0 4px}.live,.legend i,.keys i{display:inline-block;width:9px;height:9px;border-radius:3px;background:#16785a}.live{border-radius:50%;width:7px;height:7px;background:#31ae76;margin-right:6px}
+.charts{grid-template-columns:1.32fr 1fr}.pad{padding:20px 23px}.pad .flex:empty{display:none}.pad+.pad{padding-top:0}.pad .ib{border:1px solid var(--line);width:27px;height:27px}.pad small{white-space:nowrap}
+.legend{color:var(--muted);font-size:12px;padding:0 24px;gap:7px}.legend i+i{background:#afe3c4;margin-left:12px}
+.chart{position:relative;height:159px;display:flex;justify-content:space-around;margin:23px 23px 46px 55px}.gridline{position:absolute;border-top:1px dashed var(--line);width:100%}.gridline span{position:absolute;right:calc(100% + 11px);top:-9px;font-size:11px;color:var(--muted)}
+.bar{height:100%;position:relative;width:8.3%;max-width:44px;display:flex;flex-direction:column;justify-content:end;align-items:center}.bar div{background:#17785b;width:100%}.bar div:first-child{border-radius:6px 6px 0 0;background:#afe3c4}.bar small{position:absolute;top:calc(100% + 9px)}.bar:hover{filter:brightness(1.15)}.green{color:var(--green);font-weight:bold}
+.distribution{display:flex;align-items:center;justify-content:space-evenly;gap:6%;padding:10px 5% 32px;min-height:230px}.ring{width:40%;max-width:175px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;flex-shrink:0}.ring>div{width:76%;aspect-ratio:1;border-radius:50%;background:var(--card);display:flex;flex-direction:column;justify-content:center;align-items:center}.ring b{font-size:clamp(15px,1.35vw,22px);letter-spacing:-.7px}.keys{flex:1;min-width:0;max-height:212px;overflow:auto}.keys>div{display:flex;align-items:center;gap:8px;font-size:12px;margin:12px 0}.keys i{flex-shrink:0}.keys b{margin-left:auto}.keys span{overflow-wrap:anywhere}
+.scroll{overflow:auto;border-radius:0 0 16px 16px}table{border-collapse:collapse;width:100%;text-align:left;white-space:nowrap;font-size:13px}th,td{padding:14px 16px;border-top:1px solid var(--line)}th{background:var(--soft);color:var(--muted);font-size:12px;font-weight:550;padding-block:11px}td:first-child,th:first-child{padding-left:23px}td:last-child,th:last-child{padding-right:23px}tbody tr:hover{background:var(--soft)}td small{margin-top:2px;max-width:255px;white-space:normal;overflow-wrap:anywhere}
+.pill,.count{display:inline-flex;align-items:center;border-radius:20px;padding:4px 10px;font-size:12px;gap:6px;font-weight:500}.pill:before{content:'';height:6px;width:6px;background:currentColor;border-radius:50%}.tone1{background:#fff2d9;color:#95600e}.tone2{background:#e5eeff;color:#295bae}.tone3,.count{background:var(--soft);color:var(--muted)}.count{margin-left:5px;padding:2px 8px}.tone4{background:#ffe7e6;color:#a73437}.empty,.private{display:flex;justify-content:center;align-items:center;gap:10px;min-height:150px;color:var(--muted)}
+.hero{background:radial-gradient(ellipse at 96% 110%,#20654b,transparent 72%),#0b3a2d;padding:27px 32px;color:white}.hero .label{margin:0;color:#bde5ce}.hero input,.hero select,.glass{background:#ffffff0e;border-color:#ffffff40;color:white}.hero option{color:#163228;background:white}.hero input{width:min(380px,100%)}.hero input::placeholder{color:#c2dacf}.lime,.lime:hover{color:#153a2c;background:#b9efc7;border:0}.glass:hover{background:#ffffff24}.hero .link{color:white;text-decoration:underline}.privacy{color:#c6e3d4;font-size:13px;margin-top:18px;flex-wrap:wrap}#ticker{font-size:clamp(42px,5vw,68px);line-height:1.3;font-weight:550;letter-spacing:-2px;margin-bottom:15px}
+dialog{width:min(495px,93vw);padding:25px;max-height:90dvh;box-shadow:0 25px 80px #10291e32}dialog::backdrop{background:#08221c70;backdrop-filter:blur(3px)}dialog>.row{margin-bottom:20px}dialog h2{font-size:20px}.wide{width:min(800px,94vw)}dialog section,dialog .scroll{margin-top:16px}dialog .flex,.heading .flex{flex-wrap:wrap}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:20px 0}.fields label,.full{font-size:13px;font-weight:550}.fields label:not(.check) input,.fields select{display:block;margin-top:6px;width:100%;max-width:none}.full,.fields label:only-child{grid-column:1/-1}.check{gap:5px}.check input{width:16px;height:16px;accent-color:#146349}.end{justify-content:end}.wrap{margin:12px 0}.choice{width:100%;text-align:left;padding:10px;border-radius:10px}
+.payslip{padding:22px}.payslip .row{padding:10px 0;border-top:1px solid var(--line)}.payslip .flex{margin-top:15px}.gallery{grid-template-columns:repeat(3,1fr);padding:0 23px 20px}.shot{min-width:0;text-align:left;border:1px solid var(--line);border-radius:11px;overflow:hidden;padding-bottom:14px}.shot .row,.shot small{padding:0 11px;margin-top:9px}.capture{max-width:100%}.private{position:relative;aspect-ratio:16/9;background:var(--soft);display:grid;place-items:center;font-size:13px;color:var(--muted)}.private{align-content:center}
+.login{display:grid;place-items:center;min-height:100vh;padding:18px}.login section{width:min(420px,100%);padding:30px}.login .brand{background:#0d382e;color:white;border-radius:10px;margin-bottom:20px;padding:12px}
+#toast{position:fixed;bottom:22px;right:22px;max-width:min(90vw,500px);padding:13px 19px;color:white;background:#115e48;box-shadow:0 3px 20px #0002;z-index:10;border-radius:12px}dialog .error{color:#cc4f47;margin-top:12px}
+@media(max-width:1200px){aside{width:202px;padding-inline:10px}main{margin-left:202px}.charts{grid-template-columns:1.1fr 1fr}.cards{gap:12px}.cards section{padding:15px}.pad{padding:17px}.pad .flex{gap:6px}.keys>div{font-size:11px}.distribution{padding-inline:4%;gap:4%}.heading{flex-wrap:wrap}.gallery{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:1000px){aside{display:none}.menu aside{display:flex;box-shadow:0 0 0 100vw #0005}.menu [data-act=menu]{position:fixed;top:14px;left:210px;z-index:5;background:var(--card)}main{margin:0}[data-act=menu]{display:inline-flex}.cards section{padding:14px}.cards .flex{gap:6px}}
+@media(max-width:790px){.charts{grid-template-columns:1fr}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.crumb{display:none}article{padding:20px 16px;gap:15px}header{height:58px}.hero .row,.hero .flex{flex-wrap:wrap}.hero{padding:21px}.hero .row{margin-bottom:19px}.gallery{grid-template-columns:1fr}.heading{gap:16px}h1{font-size:25px}.keys>div{font-size:13px}.distribution{min-height:200px}.ring{max-width:160px}.pad{flex-wrap:wrap}.pad .flex{flex-wrap:wrap}.sub{font-size:12px}}
+@media(max-width:525px){header .flex{gap:3px}header strong{font-size:12px}.switch{padding:0 7px;font-size:11px}.cards .flex{font-size:12px}.tile{width:26px;height:26px}.cards section{padding:12px}.cards small{font-size:11px}.cards strong{font-size:21px}.keys>div{font-size:11px}.fields{grid-template-columns:1fr}.hero select{max-width:100%;width:100%}dialog{padding:17px}.pad h2{font-size:15px}.pad .link{font-size:12px}.ring b{font-size:15px}.hero .btn{padding:0 10px}.distribution{gap:6%}.gallery{padding:0 14px 10px}}
+@media print{aside,header,.btn,.ib,.link,#toast,.hero{display:none!important}main{margin:0}body:has(dialog[open]) #root{display:none}dialog[open]{position:static;max-height:none;width:100%;overflow:visible;border:none;box-shadow:none}body,body.dark{--text:black;--card:white;--line:#ddd;--bg:white;--muted:#444}.scroll{overflow:visible}table{white-space:normal;font-size:10px}td,th{padding:6px!important}.charts,.cards,section{break-inside:avoid}@page{size:landscape;margin:12mm}}
+
+.login{background:radial-gradient(ellipse at 80% 20%,#b3efd62c,transparent 56%),linear-gradient(145deg,#0b3029,#155340);min-height:100dvh}
+.login section{padding:40px 35px;box-shadow:0 14px 72px #041f1d55;border:0;border-radius:21px}
+.login .brand{background:none;color:var(--text);padding:0;margin:0 0 34px}
+.login .brand span,.login .brand svg{color:var(--accent)}
+.login .btn{width:100%;height:46px;margin:12px 0;font-size:15px}
+.login p:empty{display:none}
+.login section:after{content:'Private team workspace';display:block;font-size:12px;text-align:center;color:var(--muted);margin-top:18px}
+</style></head><body><div id="root">Loading CoHaven…</div><dialog id="modal"></dialog><div id="toast" role="status" hidden></div><script>"use strict";const CONFIG={"apiKey":"AIzaSyCiS5TSVr39owpytZgATZTMBIOZhbnExUE","authDomain":"cohaven-track.firebaseapp.com","projectId":"cohaven-track","appId":"1:1057252494877:web:b80f4fc0f7eb43fad200f4"};
+// Shared business rules. All live mutations run in a server transaction.
+const Core = (() => {
+const H=3600000, DAY=24*H
+function ok(value,message='Invalid input'){if(!value)throw new Error(message)}
+const text=(s,n=160)=>{ok(typeof s==='string'&&s.trim()&&s.length<=n,'Enter a valid value');return s.trim()}
+const num=(v,min,max)=>{ok(Number.isFinite(v)&&v>=min&&v<=max,'Number outside allowed range');return v}
+const date=(t,zone='Asia/Karachi')=>new Intl.DateTimeFormat('sv-SE',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit'}).format(t)
+const plus=(d,i)=>new Date(Date.parse(d)+i*DAY).toISOString().slice(0,10)
+const monday=d=>plus(d,-((new Date(d).getUTCDay()+6)%7))
+function midnight(d,zone){
+ let time=Date.parse(d)
+ for(let i=0;i<3;i++){
+  const f=new Intl.DateTimeFormat('sv-SE',{timeZone:zone,dateStyle:'short',timeStyle:'medium',hourCycle:'h23'}).format(time)
+  time+=Date.parse(d)-Date.parse(f.replace(' ','T')+'Z')
+ }
+ return time
+}
+const monthEnd=m=>new Date(Date.UTC(+m.slice(0,4),+m.slice(5,7),1)).toISOString().slice(0,10)
+const defaults={min:10,max:15,quality:70,width:1280,days:30,blur:false,zone:'Asia/Karachi'}
+const delay=(p,r=Math.random)=>Math.round(60000*(p.min+(p.max-p.min)*r()))
+const money=v=>Math.round(num(v,0,100000000)*100)
+function elapsed(s,now=Date.now(),from=0,to=Infinity){
+ const start=Math.max(s.start,from),end=Math.min(s.end||now,to)
+ const rest=s.breaks.reduce((m,[a,b])=>m+Math.max(0,Math.min(end,b||now)-Math.max(start,a)),0)
+ const adjusted=s.adjusted!=null&&s.end?s.adjusted*Math.max(0,end-start)/Math.max(1,s.end-s.start):null
+ return {time:Math.max(0,adjusted??(end-start-rest)),rest}
+}
+const active=u=>u.sessions.find(s=>!s.end)
+const profile=(p,projects)=>{
+ const email=text(p.email).toLowerCase()
+ ok(!email.includes('/'),'Invalid email')
+ ok(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email),'Invalid email')
+ ok(['USD','GBP','PKR','EUR','AUD','CAD'].includes(p.currency))
+ ok(['Hourly','Monthly'].includes(p.type))
+ ok(Array.isArray(p.projects)&&p.projects.length<=projects.length)
+ ok(p.projects.every(id=>projects.some(k=>k.id===id)))
+ ok(/^([01]\d|2[0-3]):[0-5]\d$/.test(p.start)&&/^([01]\d|2[0-3]):[0-5]\d$/.test(p.finish))
+ ok(Array.isArray(p.days)&&p.days.length<=7&&p.days.every(d=>Number.isInteger(d)&&d>=0&&d<=6))
+ date(Date.now(),text(p.zone,100))
+ return {name:text(p.name,60),email,title:text(p.title,70),type:p.type,rate:money(p.rate),currency:p.currency,projects:p.projects,monitor:!!p.monitor,archived:!!p.archived,start:p.start,finish:p.finish,days:p.days,zone:p.zone,target:num(p.target,1,168),ot:num(p.ot,0,5)}
+}
+function employee(id,p,projects,now){
+ const info=profile(p,projects)
+ ok(!info.archived,'Create an active employee first')
+ return {id,...info,joined:now,sessions:[],changes:[],requests:[],ledger:[],locks:[],log:[],history:[{at:now,rate:info.rate,type:info.type,currency:info.currency}]}
+}
+function totals(u,a,b,now=Date.now(),project=''){
+ let time=0,rest=0,base=0,ot=0,extra=0
+ const sessions=u.sessions.filter(s=>s.start<b&&(s.end||now)>a&&(!project||s.project===project)).sort((x,y)=>x.start-y.start)
+ const weeks={}
+ for(const s of sessions){
+  const v=elapsed(s,now,a,b)
+  time+=v.time;rest+=v.rest
+  const k=monday(date(s.start)), over=s.ot?Math.min(v.time,Math.max(0,(weeks[k]||0)+v.time-s.target*H)):0
+  weeks[k]=(weeks[k]||0)+v.time
+  ot+=over
+  if(s.type==='Hourly'){
+   base+=s.rate*v.time/H
+   extra+=s.rate*over/H*Math.max(0,s.ot-1)
+  }
+ }
+ return {time,rest,ot,base:Math.round(base),extra:Math.round(extra),sessions}
+}
+function payroll(u,month,zone,now=Date.now()){
+ const locked=u.locks.find(x=>x.month===month)
+ const a=midnight(month+'-01',zone),b=midnight(monthEnd(month),zone)
+ const v=totals(u,a,b,now)
+ const history=u.history.filter(h=>h.at<b).at(-1)||u.history[0]
+ const eligible=u.joined<b&&(!u.inactive?.some(period=>period.start<=a&&(!period.end||period.end>=b)))
+ const base=history.type==='Monthly'&&eligible?history.rate:v.base
+ const rows=u.ledger.filter(l=>l.month===month)
+ const sum=kind=>rows.reduce((m,l)=>m+(l.kind===kind?l.amount:0),0)
+ const paid=sum('Payment'),adjust=sum('Bonus')+sum('Reimbursement')-sum('Deduction')-sum('Advance')
+ const gross=base+v.extra
+ const snap=locked||{month,base,gross,adjust,net:gross+adjust,ot:v.ot,extra:v.extra,time:v.time,rest:v.rest,currency:history.currency,type:history.type,rate:history.rate}
+ return {...snap,paid,due:snap.net-paid,locked:!!locked,rows}
+}
+function apply(u,p,ctx){
+ const {admin,now,id,projects,policy,actor}=ctx
+ const s=active(u),month=date(now,policy.zone).slice(0,7)
+ const unlocked=m=>ok(!u.locks.some(l=>l.month===m),'Payroll is locked')
+ const log=detail=>{u.log=[{at:now,detail,actor},...u.log].slice(0,100)}
+ const session=()=>{ok(s&&s.id===p.session,'Session changed. Refresh and try again.')}
+ ok(admin||!u.archived,'Account is inactive')
+ switch(p.action){
+ case 'edit':{
+  ok(admin)
+  const info=profile(p,projects)
+  ok(info.email===u.email,'Email cannot be changed')
+  ok(!s||(!info.archived&&info.monitor===u.monitor),'Stop tracking before disabling the account or changing capture')
+  ok(info.currency===u.currency||(!u.sessions.length&&!u.ledger.length&&!u.locks.length),'Currency is locked after first use')
+  if(info.type!==u.type||info.rate!==u.rate||info.currency!==u.currency){
+   unlocked(month)
+   ok(!s,'Stop tracking before changing pay')
+   ok(info.type===u.type||!u.sessions.some(x=>date(x.start,policy.zone).startsWith(month)),'Change pay type before the first shift of a month')
+   u.history.push({at:now,rate:info.rate,type:info.type,currency:info.currency})
+  }
+  if(info.archived!==u.archived){
+   u.inactive??=[]
+   if(info.archived)u.inactive.push({start:now,end:0})
+   else if(u.inactive.length)u.inactive.at(-1).end=now
+  }
+  Object.assign(u,info);log('Profile updated');break
+ }
+ case 'start':{
+  ok(!s&&!u.archived,'A session is already running or account is inactive')
+  unlocked(month)
+  const k=projects.find(k=>k.id===p.project&&u.projects.includes(k.id)&&!k.archived)
+  ok(k,'Select an assigned project')
+  const task=text(p.task,240)
+  u.sessions.unshift({id,start:now,end:0,breaks:[],project:k.id,task,rate:u.rate,type:u.type,target:u.target,ot:u.ot,beat:now,sharing:u.monitor&&p.sharing===true,shots:0})
+  log('Started · '+task);break
+ }
+ case 'break':session();ok(!s.breaks.at(-1)?.[0]||!!s.breaks.at(-1)[1]);s.breaks.push([now,0]);s.sharing=false;s.beat=now;log('Started break');break
+ case 'resume':session();ok(s.breaks.at(-1)?.[1]===0);s.breaks.at(-1)[1]=now;s.sharing=u.monitor&&p.sharing===true;s.beat=now;log('Resumed work');break
+ case 'stop':session();if(s.breaks.at(-1)?.[1]===0)s.breaks.at(-1)[1]=now;s.end=now;s.sharing=false;log('Stopped timer');break
+ case 'heartbeat':session();s.beat=now;break
+ case 'sharing':session();ok(u.monitor&&s.breaks.at(-1)?.[1]!==0);s.sharing=p.sharing===true;log(s.sharing?'Sharing resumed':'Sharing interrupted');break
+ case 'capture':session();ok(u.monitor&&s.sharing&&s.breaks.at(-1)?.[1]!==0,'Screen sharing is inactive')
+  ok(now-(s.lastShot||s.start)>=policy.min*60000,'Too soon to capture')
+  s.shots++;s.lastShot=now;break
+ case 'request':{
+  const row=u.sessions.find(x=>x.id===p.session&&x.end)
+  ok(row,'Choose a finished session')
+  u.requests.unshift({id,session:row.id,reason:text(p.reason,350),at:now,minutes:num(p.minutes,0,1440),status:'Pending'})
+  log('Correction requested');break
+ }
+ case 'review':{
+  ok(admin);const r=u.requests.find(x=>x.id===p.request&&x.status==='Pending')
+  ok(r);const row=u.sessions.find(x=>x.id===r.session)
+  if(p.approve){
+   ok(row);ok(!u.locks.some(l=>l.month>=date(row.start,policy.zone).slice(0,7)&&l.month<=date(row.end,policy.zone).slice(0,7)),'Payroll is locked')
+   row.adjusted=r.minutes*60000
+  }
+  r.status=p.approve?'Approved':'Rejected';log('Time correction · '+r.status);break
+ }
+ case 'entry':case 'lock':{
+  ok(admin&&/^\d{4}-(0[1-9]|1[012])$/.test(p.month)&&p.month>=date(u.joined,policy.zone).slice(0,7)&&p.month<=month,'Select a valid pay month')
+  const v=payroll(u,p.month,policy.zone,now)
+  if(p.action==='lock'){
+   unlocked(p.month);ok(p.month<month,'Finalize after the end of the month')
+   ok(!s||date(s.start,policy.zone).slice(0,7)>p.month,'Close open sessions first')
+   const {rows,locked,paid,due,...snap}=v;u.locks.unshift(snap);log('Payroll approved · '+p.month);break
+  }
+  ok(['Payment','Deduction','Bonus','Advance','Reimbursement'].includes(p.kind))
+  const amount=money(p.amount);ok(amount>0)
+  if(p.kind==='Payment')ok(amount<=v.due,'Payment exceeds the balance')
+  else unlocked(p.month)
+  u.ledger.unshift({id,at:now,month:p.month,kind:p.kind,amount,reason:text(p.reason)})
+  log(p.kind+' recorded · '+p.month);break
+ }
+ default:throw Error('Unknown action')
+ }
+ return u
+}
+function settings(p){
+ const zone=text(p.zone);date(Date.now(),zone)
+ return {zone,min:num(p.min,1,60),max:num(p.max,p.min,120),quality:num(p.quality,20,95),width:num(p.width,320,1920),days:num(p.days,1,90),blur:!!p.blur}
+}
+return {H,DAY,ok,text,defaults,date,plus,monday,midnight,monthEnd,delay,elapsed,active,employee,totals,payroll,apply,settings}
+})()
+if(typeof module!=='undefined')module.exports=Core
+
+;
+const icons={"LayoutDashboard":[["rect",{"width":"7","height":"9","x":"3","y":"3","rx":"1"}],["rect",{"width":"7","height":"5","x":"14","y":"3","rx":"1"}],["rect",{"width":"7","height":"9","x":"14","y":"12","rx":"1"}],["rect",{"width":"7","height":"5","x":"3","y":"16","rx":"1"}]],"Clock3":[["circle",{"cx":"12","cy":"12","r":"10"}],["path",{"d":"M12 6v6h4"}]],"Timer":[["line",{"x1":"10","x2":"14","y1":"2","y2":"2"}],["line",{"x1":"12","x2":"15","y1":"14","y2":"11"}],["circle",{"cx":"12","cy":"14","r":"8"}]],"Users":[["path",{"d":"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"}],["path",{"d":"M16 3.128a4 4 0 0 1 0 7.744"}],["path",{"d":"M22 21v-2a4 4 0 0 0-3-3.87"}],["circle",{"cx":"9","cy":"7","r":"4"}]],"UsersRound":[["path",{"d":"M18 21a8 8 0 0 0-16 0"}],["circle",{"cx":"10","cy":"8","r":"5"}],["path",{"d":"M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3"}]],"ScanLine":[["path",{"d":"M3 7V5a2 2 0 0 1 2-2h2"}],["path",{"d":"M17 3h2a2 2 0 0 1 2 2v2"}],["path",{"d":"M21 17v2a2 2 0 0 1-2 2h-2"}],["path",{"d":"M7 21H5a2 2 0 0 1-2-2v-2"}],["path",{"d":"M7 12h10"}]],"Camera":[["path",{"d":"M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z"}],["circle",{"cx":"12","cy":"13","r":"3"}]],"Wallet":[["path",{"d":"M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"}],["path",{"d":"M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"}]],"WalletCards":[["rect",{"width":"18","height":"18","x":"3","y":"3","rx":"2"}],["path",{"d":"M3 9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2"}],["path",{"d":"M3 11h3c.8 0 1.6.3 2.1.9l1.1.9c1.6 1.6 4.1 1.6 5.7 0l1.1-.9c.5-.5 1.3-.9 2.1-.9H21"}]],"CalendarDays":[["path",{"d":"M8 2v4"}],["path",{"d":"M16 2v4"}],["rect",{"width":"18","height":"18","x":"3","y":"4","rx":"2"}],["path",{"d":"M3 10h18"}],["path",{"d":"M8 14h.01"}],["path",{"d":"M12 14h.01"}],["path",{"d":"M16 14h.01"}],["path",{"d":"M8 18h.01"}],["path",{"d":"M12 18h.01"}],["path",{"d":"M16 18h.01"}]],"FolderKanban":[["path",{"d":"M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"}],["path",{"d":"M8 10v4"}],["path",{"d":"M12 10v2"}],["path",{"d":"M16 10v6"}]],"Bell":[["path",{"d":"M10.268 21a2 2 0 0 0 3.464 0"}],["path",{"d":"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"}]],"Settings":[["path",{"d":"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"}],["circle",{"cx":"12","cy":"12","r":"3"}]],"LogOut":[["path",{"d":"m16 17 5-5-5-5"}],["path",{"d":"M21 12H9"}],["path",{"d":"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"}]],"ChevronDown":[["path",{"d":"m6 9 6 6 6-6"}]],"ChevronRight":[["path",{"d":"m9 18 6-6-6-6"}]],"ChevronLeft":[["path",{"d":"m15 18-6-6 6-6"}]],"ArrowUpRight":[["path",{"d":"M7 7h10v10"}],["path",{"d":"M7 17 17 7"}]],"ArrowDownRight":[["path",{"d":"m7 7 10 10"}],["path",{"d":"M17 7v10H7"}]],"ArrowRight":[["path",{"d":"M5 12h14"}],["path",{"d":"m12 5 7 7-7 7"}]],"Ellipsis":[["circle",{"cx":"12","cy":"12","r":"1"}],["circle",{"cx":"19","cy":"12","r":"1"}],["circle",{"cx":"5","cy":"12","r":"1"}]],"Moon":[["path",{"d":"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"}]],"Sun":[["circle",{"cx":"12","cy":"12","r":"4"}],["path",{"d":"M12 2v2"}],["path",{"d":"M12 20v2"}],["path",{"d":"m4.93 4.93 1.41 1.41"}],["path",{"d":"m17.66 17.66 1.41 1.41"}],["path",{"d":"M2 12h2"}],["path",{"d":"M20 12h2"}],["path",{"d":"m6.34 17.66-1.41 1.41"}],["path",{"d":"m19.07 4.93-1.41 1.41"}]],"Menu":[["path",{"d":"M4 5h16"}],["path",{"d":"M4 12h16"}],["path",{"d":"M4 19h16"}]],"X":[["path",{"d":"M18 6 6 18"}],["path",{"d":"m6 6 12 12"}]],"Download":[["path",{"d":"M12 15V3"}],["path",{"d":"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"}],["path",{"d":"m7 10 5 5 5-5"}]],"Plus":[["path",{"d":"M5 12h14"}],["path",{"d":"M12 5v14"}]],"Play":[["path",{"d":"M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"}]],"Pause":[["rect",{"x":"14","y":"3","width":"5","height":"18","rx":"1"}],["rect",{"x":"5","y":"3","width":"5","height":"18","rx":"1"}]],"Square":[["rect",{"width":"18","height":"18","x":"3","y":"3","rx":"2"}]],"Coffee":[["path",{"d":"M10 2v2"}],["path",{"d":"M14 2v2"}],["path",{"d":"M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"}],["path",{"d":"M6 2v2"}]],"CircleCheck":[["circle",{"cx":"12","cy":"12","r":"10"}],["path",{"d":"m9 12 2 2 4-4"}]],"Check":[["path",{"d":"M20 6 9 17l-5-5"}]],"UserRound":[["circle",{"cx":"12","cy":"8","r":"5"}],["path",{"d":"M20 21a8 8 0 0 0-16 0"}]],"Search":[["path",{"d":"m21 21-4.34-4.34"}],["circle",{"cx":"11","cy":"11","r":"8"}]],"SlidersHorizontal":[["path",{"d":"M10 5H3"}],["path",{"d":"M12 19H3"}],["path",{"d":"M14 3v4"}],["path",{"d":"M16 17v4"}],["path",{"d":"M21 12h-9"}],["path",{"d":"M21 19h-5"}],["path",{"d":"M21 5h-7"}],["path",{"d":"M8 10v4"}],["path",{"d":"M8 12H3"}]],"Monitor":[["rect",{"width":"20","height":"14","x":"2","y":"3","rx":"2"}],["line",{"x1":"8","x2":"16","y1":"21","y2":"21"}],["line",{"x1":"12","x2":"12","y1":"17","y2":"21"}]],"MonitorCheck":[["path",{"d":"m9 10 2 2 4-4"}],["rect",{"width":"20","height":"14","x":"2","y":"3","rx":"2"}],["path",{"d":"M12 17v4"}],["path",{"d":"M8 21h8"}]],"MonitorOff":[["path",{"d":"M12 17v4"}],["path",{"d":"M17 17H4a2 2 0 0 1-2-2V5a2 2 0 0 1 1.184-1.826"}],["path",{"d":"m2 2 20 20"}],["path",{"d":"M8 21h8"}],["path",{"d":"M8.656 3H20a2 2 0 0 1 2 2v10a2 2 0 0 1-.293 1.042"}]],"ShieldCheck":[["path",{"d":"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"}],["path",{"d":"m9 12 2 2 4-4"}]],"LockKeyhole":[["circle",{"cx":"12","cy":"16","r":"1"}],["rect",{"x":"3","y":"10","width":"18","height":"12","rx":"2"}],["path",{"d":"M7 10V7a5 5 0 0 1 10 0v3"}]],"FileText":[["path",{"d":"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"}],["path",{"d":"M14 2v5a1 1 0 0 0 1 1h5"}],["path",{"d":"M10 9H8"}],["path",{"d":"M16 13H8"}],["path",{"d":"M16 17H8"}]],"ChartNoAxesCombined":[["path",{"d":"M12 16v5"}],["path",{"d":"M16 14v7"}],["path",{"d":"M20 10v11"}],["path",{"d":"m22 3-8.646 8.646a.5.5 0 0 1-.708 0L9.354 8.354a.5.5 0 0 0-.707 0L2 15"}],["path",{"d":"M4 18v3"}],["path",{"d":"M8 14v7"}]],"ChartColumn":[["path",{"d":"M3 3v16a2 2 0 0 0 2 2h16"}],["path",{"d":"M18 17V9"}],["path",{"d":"M13 17V5"}],["path",{"d":"M8 17v-3"}]],"ListChecks":[["path",{"d":"M13 5h8"}],["path",{"d":"M13 12h8"}],["path",{"d":"M13 19h8"}],["path",{"d":"m3 17 2 2 4-4"}],["path",{"d":"m3 7 2 2 4-4"}]],"MessageSquareText":[["path",{"d":"M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"}],["path",{"d":"M7 11h10"}],["path",{"d":"M7 15h6"}],["path",{"d":"M7 7h8"}]],"Activity":[["path",{"d":"M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"}]],"RefreshCw":[["path",{"d":"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"}],["path",{"d":"M21 3v5h-5"}],["path",{"d":"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"}],["path",{"d":"M8 16H3v5"}]],"Globe":[["circle",{"cx":"12","cy":"12","r":"10"}],["path",{"d":"M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"}],["path",{"d":"M2 12h20"}]],"Pencil":[["path",{"d":"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"}],["path",{"d":"m15 5 4 4"}]],"Link":[["path",{"d":"M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"}],["path",{"d":"M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"}]],"ExternalLink":[["path",{"d":"M15 3h6v6"}],["path",{"d":"M10 14 21 3"}],["path",{"d":"M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"}]],"BriefcaseBusiness":[["path",{"d":"M12 12h.01"}],["path",{"d":"M16 6V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"}],["path",{"d":"M22 13a18.15 18.15 0 0 1-20 0"}],["rect",{"width":"20","height":"14","x":"2","y":"6","rx":"2"}]],"Image":[["rect",{"width":"18","height":"18","x":"3","y":"3","rx":"2","ry":"2"}],["circle",{"cx":"9","cy":"9","r":"2"}],["path",{"d":"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"}]],"Maximize2":[["path",{"d":"M15 3h6v6"}],["path",{"d":"m21 3-7 7"}],["path",{"d":"m3 21 7-7"}],["path",{"d":"M9 21H3v-6"}]],"Eye":[["path",{"d":"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"}],["circle",{"cx":"12","cy":"12","r":"3"}]],"Flag":[["path",{"d":"M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"}]],"CircleAlert":[["circle",{"cx":"12","cy":"12","r":"10"}],["line",{"x1":"12","x2":"12","y1":"8","y2":"12"}],["line",{"x1":"12","x2":"12.01","y1":"16","y2":"16"}]],"CalendarClock":[["path",{"d":"M16 14v2.2l1.6 1"}],["path",{"d":"M16 2v4"}],["path",{"d":"M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5"}],["path",{"d":"M3 10h5"}],["path",{"d":"M8 2v4"}],["circle",{"cx":"16","cy":"16","r":"6"}]],"Clock":[["circle",{"cx":"12","cy":"12","r":"10"}],["path",{"d":"M12 6v6l4 2"}]],"CircleDollarSign":[["circle",{"cx":"12","cy":"12","r":"10"}],["path",{"d":"M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"}],["path",{"d":"M12 18V6"}]],"CirclePause":[["circle",{"cx":"12","cy":"12","r":"10"}],["line",{"x1":"10","x2":"10","y1":"15","y2":"9"}],["line",{"x1":"14","x2":"14","y1":"15","y2":"9"}]],"CirclePlay":[["path",{"d":"M9 9.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997A1 1 0 0 1 9 14.996z"}],["circle",{"cx":"12","cy":"12","r":"10"}]],"Banknote":[["rect",{"width":"20","height":"12","x":"2","y":"6","rx":"2"}],["circle",{"cx":"12","cy":"12","r":"2"}],["path",{"d":"M6 12h.01M18 12h.01"}]],"Trash2":[["path",{"d":"M10 11v6"}],["path",{"d":"M14 11v6"}],["path",{"d":"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"}],["path",{"d":"M3 6h18"}],["path",{"d":"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"}]],"Info":[["circle",{"cx":"12","cy":"12","r":"10"}],["path",{"d":"M12 16v-4"}],["path",{"d":"M12 8h.01"}]],"CalendarRange":[["rect",{"width":"18","height":"18","x":"3","y":"4","rx":"2"}],["path",{"d":"M16 2v4"}],["path",{"d":"M3 10h18"}],["path",{"d":"M8 2v4"}],["path",{"d":"M17 14h-6"}],["path",{"d":"M13 18H7"}],["path",{"d":"M7 14h.01"}],["path",{"d":"M17 18h.01"}]],"TriangleAlert":[["path",{"d":"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"}],["path",{"d":"M12 9v4"}],["path",{"d":"M12 17h.01"}]],"Inbox":[["polyline",{"points":"22 12 16 12 14 15 10 15 8 12 2 12"}],["path",{"d":"M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"}]],"FileDown":[["path",{"d":"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"}],["path",{"d":"M14 2v5a1 1 0 0 0 1 1h5"}],["path",{"d":"M12 18v-6"}],["path",{"d":"m9 15 3 3 3-3"}]],"Laptop":[["path",{"d":"M18 5a2 2 0 0 1 2 2v8.526a2 2 0 0 0 .212.897l1.068 2.127a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45l1.068-2.127A2 2 0 0 0 4 15.526V7a2 2 0 0 1 2-2z"}],["path",{"d":"M20.054 15.987H3.946"}]],"UserRoundPlus":[["path",{"d":"M2 21a8 8 0 0 1 13.292-6"}],["circle",{"cx":"10","cy":"8","r":"5"}],["path",{"d":"M19 16v6"}],["path",{"d":"M22 19h-6"}]],"ListFilter":[["path",{"d":"M2 5h20"}],["path",{"d":"M6 12h12"}],["path",{"d":"M9 19h6"}]],"Columns3":[["rect",{"width":"18","height":"18","x":"3","y":"3","rx":"2"}],["path",{"d":"M9 3v18"}],["path",{"d":"M15 3v18"}]],"PanelLeft":[["rect",{"width":"18","height":"18","x":"3","y":"3","rx":"2"}],["path",{"d":"M9 3v18"}]],"ArrowLeft":[["path",{"d":"m12 19-7-7 7-7"}],["path",{"d":"M19 12H5"}]],"Expand":[["path",{"d":"m15 15 6 6"}],["path",{"d":"m15 9 6-6"}],["path",{"d":"M21 16v5h-5"}],["path",{"d":"M21 8V3h-5"}],["path",{"d":"M3 16v5h5"}],["path",{"d":"m3 21 6-6"}],["path",{"d":"M3 8V3h5"}],["path",{"d":"M9 9 3 3"}]],"ZoomIn":[["circle",{"cx":"11","cy":"11","r":"8"}],["line",{"x1":"21","x2":"16.65","y1":"21","y2":"16.65"}],["line",{"x1":"11","x2":"11","y1":"8","y2":"14"}],["line",{"x1":"8","x2":"14","y1":"11","y2":"11"}]],"ClipboardList":[["rect",{"width":"8","height":"4","x":"8","y":"2","rx":"1","ry":"1"}],["path",{"d":"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"}],["path",{"d":"M12 11h4"}],["path",{"d":"M12 16h4"}],["path",{"d":"M8 11h.01"}],["path",{"d":"M8 16h.01"}]],"ClipboardCheck":[["rect",{"width":"8","height":"4","x":"8","y":"2","rx":"1","ry":"1"}],["path",{"d":"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"}],["path",{"d":"m9 14 2 2 4-4"}]],"Send":[["path",{"d":"M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"}],["path",{"d":"m21.854 2.147-10.94 10.939"}]],"List":[["path",{"d":"M3 5h.01"}],["path",{"d":"M3 12h.01"}],["path",{"d":"M3 19h.01"}],["path",{"d":"M8 5h13"}],["path",{"d":"M8 12h13"}],["path",{"d":"M8 19h13"}]],"Smartphone":[["rect",{"width":"14","height":"20","x":"5","y":"2","rx":"2","ry":"2"}],["path",{"d":"M12 18h.01"}]],"KeyRound":[["path",{"d":"M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"}],["circle",{"cx":"16.5","cy":"7.5","r":".5","fill":"currentColor"}]],"BellRing":[["path",{"d":"M10.268 21a2 2 0 0 0 3.464 0"}],["path",{"d":"M22 8c0-2.3-.8-4.3-2-6"}],["path",{"d":"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"}],["path",{"d":"M4 2C2.8 3.7 2 5.7 2 8"}]]};
+;
+const {H,DAY,date,midnight,plus,monday,monthEnd,elapsed,active,totals,payroll}=Core
+const uid=()=>crypto.randomUUID()
+const base={policy:{...Core.defaults},projects:[],users:[],shots:[],audit:[]}
+let db=structuredClone(base),admin=false,me='',userName='',auth,fb,fire,fs,unsub=[],offset=0,epoch=0
+const now=()=>Date.now()+offset, today=()=>date(now(),db.policy.zone)
+const project=id=>db.projects.find(x=>x.id===id)?.name||'Unassigned'
+const find=id=>db.users.find(u=>u.id===id)
+const paused=s=>s?.breaks.at(-1)?.[1]===0
+const span=(a,b)=>[midnight(a,db.policy.zone),midnight(plus(b,1),db.policy.zone)]
+const cache=new Map(),doc=(...p)=>fs.doc(fire,...p),col=(...p)=>fs.collection(fire,...p),stamp=()=>fs.serverTimestamp()
+const staff=(id,...path)=>doc('staff',id,...path)
+const ms=t=>t?.toMillis?.()||0
+const policyDoc=()=>doc('company','main')
+function disconnect(){
+ epoch++;stopStream();unsub.forEach(fn=>fn());unsub=[];cache.clear();db=structuredClone(base);admin=false;me='';userName='';closeModal()
+}
+function assemble(raw,c){
+ const u=structuredClone(raw),sessions=new Map()
+ for(const e of c.events){
+  const at=ms(e.at)
+  if(e.action==='start'){
+   const h=u.history.filter(item=>item.at<=at).at(-1)||u.history[0]
+   sessions.set(e.session,{id:e.session,start:at,end:0,project:e.project,task:e.task,rate:h.rate,type:h.type,ot:e.ot,target:e.target,breaks:[],shots:0,beat:at,sharing:e.sharing})
+  }
+  const s=sessions.get(e.session)
+  if(!s)continue
+  if(e.action==='break')s.breaks.push([at,0])
+  if(['resume','stop'].includes(e.action)&&paused(s))s.breaks.at(-1)[1]=at
+  if(e.action==='stop')s.end=at
+  s.sharing=e.sharing;s.beat=at
+  u.log.push({actor:u.name,at,detail:e.action==='sharing'?(e.sharing?'Sharing resumed':'Sharing interrupted'):e.action+' · '+s.task})
+ }
+ for(const x of c.shots){
+  const s=sessions.get(x.session)
+  if(s){s.shots++;s.lastShot=Math.max(s.lastShot||0,x.at)}
+ }
+ for(const r of c.requests.slice().sort((a,b)=>ms(a.reviewed)-ms(b.reviewed))){
+  const s=sessions.get(r.session)
+  if(!s?.end)continue
+  u.requests.unshift({...r,at:ms(r.at)})
+  if(r.status==='Approved')s.adjusted=r.minutes*60000
+ }
+ u.sessions=[...sessions.values()].reverse()
+ const s=active(u)
+ if(s)s.beat=Math.max(s.beat,c.beat)
+ u.log=u.log.sort((a,b)=>b.at-a.at).slice(0,100)
+ return u
+}
+function refresh(){
+ if([...cache.values()].some(c=>!c.ready))return
+ db.users=[...cache.values()].map(c=>assemble(c.raw,c))
+ db.shots=[...cache.values()].flatMap(c=>c.shots)
+ if(!admin&&find(me))userName=find(me).name
+ if(!$('#root').querySelector('main')||!document.activeElement?.matches('main input,main select'))paint()
+}
+function subscribe(ref,fn){
+ const generation=epoch
+ unsub.push(fs.onSnapshot(ref,s=>{
+  if(epoch!==generation||s.metadata.hasPendingWrites)return
+  try{fn(s)}catch(e){console.error(e);notice('Could not load workspace records. Refresh and try again.')}
+ },err=>{
+  if(epoch!==generation)return
+  console.error(err.code)
+  disconnect();login('Access unavailable. Check your invitation and connection.')
+ }))
+}
+function watchUser(raw){
+ const id=raw.id
+ if(cache.has(id)){cache.get(id).raw=raw;return}
+ const c={raw,ready:false,events:[],requests:[],shots:[],beat:0},loaded=new Set()
+ cache.set(id,c)
+ for(const k of ['events','requests','shots']){
+  const q=col('staff',id,k)
+  subscribe(k==='events'?fs.query(q,fs.orderBy('seq')):q,s=>{
+   c[k]=s.docs.map(v=>{const data=v.data();return k==='shots'?{id:v.id,owner:id,session:data.session,at:ms(data.at),project:data.project,task:data.task,flag:data.flag||''}:{...data,id:v.id}})
+   loaded.add(k);c.ready=loaded.size===3
+   refresh()
+  })
+ }
+ subscribe(staff(id,'runtime','beat'),s=>{c.beat=ms(s.data()?.at);refresh()})
+}
+async function expire(){
+ const limit=now()-db.policy.days*DAY
+ for(const x of db.shots.filter(x=>x.at<limit-60000)){
+  if(!me)return
+  const b=fs.writeBatch(fire)
+  for(const k of ['images','shots'])b.delete(staff(x.owner,k,x.id))
+  await b.commit().catch(()=>{})
+ }
+}
+async function cloud(){
+ const sdk='https://www.gstatic.com/firebasejs/11.10.0/firebase-'
+ const [app,a,f]=await Promise.all(['app','auth','firestore'].map(k=>import(sdk+k+'.js')))
+ const instance=app.initializeApp(CONFIG)
+ auth=a.getAuth(instance);fb=a;fs=f;fire=f.getFirestore(instance)
+ await a.setPersistence(auth,a.browserSessionPersistence)
+ a.onAuthStateChanged(auth,async user=>{
+  disconnect()
+  const generation=epoch
+  if(!user)return login()
+  root.innerHTML='<div class="login">Opening your workspace…</div>'
+  try{
+   const email=user.email.toLowerCase()
+   let owner=false
+   try{await f.getDocFromServer(doc('access','owner'));owner=true}catch(e){if(e.code!=='permission-denied')throw e}
+   if(generation!==epoch)return
+   const ref=staff(email)
+   if(!owner&&!(await f.getDocFromServer(ref)).exists())throw Error('Not invited')
+   if(generation!==epoch)return
+   admin=owner;me=email;userName=user.displayName||me
+   if(admin&&!(await f.getDocFromServer(policyDoc())).exists())await f.setDoc(policyDoc(),{policy:Core.defaults,projects:[]})
+   if(generation!==epoch)return
+   resetView()
+   subscribe(policyDoc(),s=>{if(s.exists()){Object.assign(db,s.data());refresh()}})
+   subscribe(admin?col('staff'):ref,s=>{
+    const staffDocs=admin?s.docs:[s]
+    for(const d of staffDocs)watchUser(d.data())
+    refresh()
+   })
+   if(admin)subscribe(f.query(col('audit'),f.orderBy('at','desc'),f.limit(80)),s=>{db.audit=s.docs.map(d=>({...d.data(),at:ms(d.data().at)}));refresh()})
+   setTimeout(()=>{if(generation===epoch)expire()},12000)
+  }catch(e){
+   if(generation!==epoch)return
+   disconnect();login(e.code==='unavailable'?'Firebase could not be reached. Please reconnect.':'This Google account does not have access. Ask the administrator to add your work email.')
+  }
+ })
+}
+setInterval(()=>{if(me)expire()},3600000)
+const newAudit=detail=>({at:stamp(),actor:me,detail})
+async function send(action,args={}){
+ if(!navigator.onLine)throw Error('Reconnect before making changes.')
+ const id=uid(),who=admin&&args.who?args.who:me,p={...args,action}
+ const current=staff(who,'runtime','current'),parent=staff(who)
+ const transact=fn=>fs.runTransaction(fire,fn)
+ const context={admin,actor:me,id,now:now(),policy:db.policy,projects:db.projects}
+ if(action==='heartbeat'){
+  await fs.setDoc(staff(me,'runtime','beat'),{at:stamp()});return
+ }
+ if(['start','resume','break','stop','sharing'].includes(action)){
+  await transact(async tx=>{
+   const head=(await tx.get(current)).data(),u=(await tx.get(parent)).data()
+   const session=action==='start'?id:p.session
+   const state=head?.state||'idle'
+   Core.ok(u&&!u.archived,'Inactive account')
+   if(action==='start'){
+    Core.ok(state==='idle','Another timer is already running')
+    Core.ok(u.projects.includes(p.project),'Choose an assigned project')
+   }else Core.ok(state!=='idle'&&head?.session===session,'This session is no longer open')
+   const e={id,at:stamp(),session,action,state:action==='stop'?'idle':action==='break'?'break':'work',seq:(head?.seq||0)+1,
+    sharing:!!p.sharing&&u.monitor,project:action==='start'?p.project:head.project,task:action==='start'?Core.text(p.task,240):head.task,ot:u.ot,target:u.target}
+   tx.set(current,e);tx.set(staff(who,'events',id),e)
+   if(admin)tx.set(doc('audit',id),newAudit('Ended session · '+who))
+  })
+  for(let i=0;i<100;i++){
+   const last=cache.get(who)?.events.at(-1)
+   if(last?.id===id){offset=ms(last.at)-Date.now();return {id}}
+   await new Promise(resolve=>setTimeout(resolve,80))
+  }
+  throw Error('Update delayed. Refresh before trying again.')
+ }
+ if(action==='capture'){
+  const s=active(find(me)),data=fs.Bytes.fromBase64String(p.image)
+  Core.ok(s?.id===p.session&&s.sharing&&!paused(s)&&stream?.active,'Sharing stopped')
+  const batch=fs.writeBatch(fire)
+  batch.set(staff(me,'shots',id),{session:s.id,at:stamp(),task:s.task,project:s.project})
+  batch.set(staff(me,'images',id),{at:stamp(),data})
+  batch.set(staff(me,'runtime','last'),{id,at:stamp()})
+  await batch.commit();return
+ }
+ if(action==='view'||action==='flag'){
+  const shot=db.shots.find(x=>x.id===p.id)
+  Core.ok(shot,'Capture unavailable')
+  if(action==='flag')return fs.updateDoc(staff(shot.owner,'shots',shot.id),{flag:Core.text(p.reason,240)})
+  if(admin)await fs.setDoc(doc('audit',id),newAudit('Opened capture · '+shot.owner+' · '+shot.id))
+  const image=await fs.getDocFromServer(staff(shot.owner,'images',shot.id))
+  return image.data()?.data.toBase64()
+ }
+ if(action==='request'){
+  const u=structuredClone(find(who))
+  Core.apply(u,p,context)
+  await fs.setDoc(staff(who,'requests',id),{...u.requests[0],at:stamp()});return
+ }
+ Core.ok(admin,'Administrator required')
+ await transact(async tx=>{
+  if(['settings','project'].includes(action)){
+   const config=(await tx.get(policyDoc())).data()
+   if(action==='settings'){
+    config.policy=Core.settings(p)
+    Core.ok(Number.isInteger(config.policy.days)&&Number.isInteger(config.policy.min)&&config.policy.days<=30,'Choose whole days up to 30 and a whole minimum interval.')
+   }else config.projects.push({id,name:Core.text(p.name,60),client:Core.text(p.client,60)})
+   tx.set(policyDoc(),config)
+  }else if(action==='create'){
+   const email=p.email.trim().toLowerCase(),u=Core.employee(email,p,db.projects,now())
+   Core.ok(email!==me,'Use a separate employee account.')
+   Core.ok(!(await tx.get(staff(email))).exists(),'Employee already exists')
+   tx.set(staff(email),u)
+  }else{
+   const raw=(await tx.get(parent)).data(),c=cache.get(who)
+   const head=(await tx.get(current)).data()
+   Core.ok(c.ready&&head?.id===c.events.at(-1)?.id,'Wait for the latest session to load')
+   const u=assemble(raw,c)
+   if(action==='review'){
+    const r=staff(who,'requests',p.request)
+    Core.ok((await tx.get(r)).data().status==='Pending','Request already reviewed')
+    Core.apply(u,p,context)
+    tx.update(r,{status:p.approve?'Approved':'Rejected',reviewed:stamp()})
+   }else Core.apply(u,p,context)
+   u.sessions=[];u.requests=[];u.log=[{actor:me,at:now(),detail:u.log[0].detail},...raw.log].slice(0,100)
+   tx.set(parent,u)
+  }
+  tx.set(doc('audit',id),newAudit(action+' · '+(args.email||who)))
+ })
+ return {id}
+}
+
+;
+let stream=null,capTimeout,ownerSession='',vid,capToken=0
+function stopStream(){
+ capToken++;clearTimeout(capTimeout);stream?.getTracks().forEach(t=>t.stop());stream=null;vid=null;ownerSession=''
+}
+async function share(){
+ stopStream()
+ if(!navigator.mediaDevices?.getDisplayMedia)throw Error('Use a desktop browser on HTTPS or localhost for screen sharing.')
+ stream=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:1},audio:false})
+ vid=document.createElement('video');vid.muted=true;vid.srcObject=stream;await vid.play()
+ stream.getVideoTracks()[0].onended=()=>interrupt()
+}
+async function interrupt(){
+ const session=ownerSession;stopStream()
+ if(session)try{await send('sharing',{session,sharing:false})}catch(e){notice(e.message)}
+ paint();notice('Screen sharing stopped. Your timer is independent.')
+}
+function schedule(session){
+ ownerSession=session
+ const token=capToken
+ capTimeout=setTimeout(async()=>{
+  if(!stream||token!==capToken)return
+  const s=active(find(me))
+  if(!s||s.id!==session||paused(s)||!s.sharing){stopStream();return}
+  try{
+   const c=document.createElement('canvas'),p=db.policy
+   if(!vid.videoWidth||vid.readyState<2||!stream.active||stream.getVideoTracks()[0].muted)throw Error('No current frame')
+   c.width=Math.min(p.width,vid.videoWidth);c.height=Math.round(c.width*vid.videoHeight/vid.videoWidth)
+   const g=c.getContext('2d')
+   if(p.blur)g.filter='blur(6px)'
+   g.drawImage(vid,0,0,c.width,c.height)
+   let image,canvas=c,q=p.quality/100
+   for(let i=0;i<12;i++){
+    const uri=canvas.toDataURL('image/webp',q)
+    if(!uri.startsWith('data:image/webp;'))throw Error('WebP is unavailable')
+    image=uri.split(',')[1]
+    if(image.length<=100000)break
+    const smaller=document.createElement('canvas')
+    smaller.width=Math.floor(canvas.width*.88);smaller.height=Math.floor(canvas.height*.88)
+    smaller.getContext('2d').drawImage(canvas,0,0,smaller.width,smaller.height)
+    canvas=smaller;q=Math.max(.35,q-.06)
+   }
+   if(image.length>100000)throw Error('Frame too large')
+   if(token===capToken)await send('capture',{session,image})
+  }catch(e){notice('Capture missed · '+e.message)}
+  if(token===capToken)schedule(session)
+ },Core.delay(db.policy))
+}
+
+;
+const $=q=>document.querySelector(q),root=$('#root'),modal=$('#modal')
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
+const icon=(name,size=18)=>'<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(icons[name]||icons.Clock).map(([tag,p])=>'<'+tag+' '+Object.entries(p).map(([k,v])=>k+'="'+v+'"').join(' ')+'/>').join('')+'</svg>'
+const button=(action,label,ico='',value='',cls='btn',extra='')=>'<button class="'+cls+'" data-act="'+action+'" data-id="'+esc(value)+'" '+extra+'>'+(ico?icon(ico):'')+label+'</button>'
+const ib=(a,i,title,id='')=>button(a,'',i,id,'ib','title="'+title+'" aria-label="'+title+'"')
+const fmt=(t,opt={month:'short',day:'numeric',year:'numeric'},zone=db.policy.zone)=>new Intl.DateTimeFormat('en-US',{timeZone:zone,...opt}).format(t)
+const clock=t=>fmt(t,{hour:'numeric',minute:'2-digit'})
+const daystr=d=>fmt(Date.parse(d)+12*H,undefined,'UTC')
+const cash=(c,code='USD')=>new Intl.NumberFormat('en-US',{style:'currency',currency:code}).format(c/100)
+const hours=t=>Math.floor(t/H)+'h '+String(Math.floor(t/60000)%60).padStart(2,'0')+'m'
+const timer=t=>[Math.floor(t/H),Math.floor(t/60000)%60,Math.floor(t/1000)%60].map(x=>String(x).padStart(2,'0')).join(':')
+const logo='<div class="brand"><svg width="36" height="36" viewBox="0 0 36 36" fill="currentColor">'+[0,90,180,270].map(a=>'<path transform="rotate('+a+' 18 18)" d="M16.6 16.6C7 17 2 12 2 2c10 0 15 5 14.6 14.6Z"/>').join('')+'</svg>CoHaven <span>Track</span></div>'
+const colors=['#117558','#85c9a5','#eeb868','#99a7e7','#d69db2','#63acc8']
+const initials=name=>esc(name.split(' ').map(s=>s[0]).slice(0,2).join(''))
+const avatar=(name,i=0)=>'<span class="avatar av'+i%5+'">'+initials(name)+'</span>'
+const person=u=>'<div class="person">'+avatar(u.name,db.users.indexOf(u))+'<div><b>'+esc(u.name)+'</b><small>'+esc(u.title)+'</small></div></div>'
+const pill=(t,i=0)=>'<span class="pill tone'+i+'">'+esc(t)+'</span>'
+function workStatus(u){
+ const s=active(u)
+ return u.archived?['Archived',3]:!s?['Offline',3]:now()-s.beat>180000?['Check session',4]:paused(s)?['On break',1]:['Working',0]
+}
+let page='Overview',filter='',term='',from,to,month,selection='Today',week=0,shotPage=0,mode='Week',projectFilter='',toastTimer
+function resetView(){page=admin?'Overview':'Time tracker';filter=term=projectFilter='';from=to=today();month=to.slice(0,7);selection='Today';shotPage=week=0}
+function notice(msg){if(modal.open){let el=modal.querySelector('.error');if(!el){el=document.createElement('p');el.className='error';el.role='alert';modal.append(el)}el.textContent=msg;el.scrollIntoView({block:'nearest'});return}$('#toast').textContent=msg;$('#toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').hidden=true,4900)}
+function openModal(title,html,wide=false){
+ modal.className=wide?'wide':''
+ modal.innerHTML='<div class="row"><h2>'+esc(title)+'</h2>'+ib('close','X','Close')+'</div>'+html
+ if(!modal.open)modal.showModal()
+}
+function closeModal(){modal.close();modal.innerHTML=''}
+function login(message=''){
+ root.innerHTML='<div class="login"><section>'+logo+'<h1>Welcome back</h1><p>Sign in with your invited work account.</p>'+(button('google','Sign in with Google','KeyRound','','btn primary')+ (auth?.currentUser?button('logout','Switch account','LogOut'):'') )+'<p>'+esc(message)+'</p></section></div>'
+}
+const navIcons={'Overview':'LayoutDashboard','Time tracker':'Timer','Employees':'UsersRound','Timesheets':'ClipboardList','Screenshots':'Monitor','Attendance':'CalendarDays','Schedules':'CalendarClock','Projects':'FolderKanban','Payroll':'Wallet','My salary':'Wallet','Reports':'ChartColumn','Requests':'Inbox','Settings':'Settings','Activity log':'Activity'}
+function frame(content,title,actions){
+ const groups=admin?{'Workspace':['Overview','Employees','Timesheets','Screenshots'],'Management':['Attendance','Schedules','Projects','Payroll','Reports','Requests'],'System':['Activity log','Settings']}:{Workspace:['Time tracker','Timesheets','Screenshots','Attendance','Schedules'],'Account':['My salary','Requests','Settings']}
+ const unread=team().reduce((a,u)=>a+u.requests.filter(r=>r.status==='Pending').length,0)
+ return '<aside>'+logo+Object.entries(groups).map(([heading,items])=>'<label>'+heading+'</label>'+items.map(n=>button('nav',n+(n==='Requests'&&unread?'<em>'+unread+'</em>':''),navIcons[n],n,'nav '+(page===n?'selected':''))).join('')).join('')+'<div class="foot">'+avatar(userName)+'<div><b>'+esc(userName)+'</b><small>'+(admin?'Administrator':'Employee')+'</small></div>'+ib('logout','LogOut','Sign out')+'</div></aside><main><header><div class="flex">'+ib('menu','Menu','Menu')+'<span class="crumb">Workspace</span><span class="crumb">'+icon('ChevronRight',14)+'</span><strong>'+page+'</strong></div><div class="flex">'+ib('theme',document.body.classList.contains('dark')?'Sun':'Moon','Toggle theme')+ib('bell','Bell','Notifications')+'</div></header><article><div class="row heading"><div><h1>'+title+'</h1><div class="sub">'+fmt(now(),{weekday:'long',month:'long',day:'numeric',year:'numeric'})+' <span>·</span> '+esc(db.policy.zone)+'</div></div><div class="flex">'+actions+'</div></div>'+content+'</article></main>'
+}
+function team(){return admin?db.users:db.users.filter(u=>u.id===me)}
+function selected(){return team().filter(u=>!filter||filter===u.id)}
+function opt(v,t,sel){return '<option value="'+esc(v)+'" '+(v===sel?'selected':'')+'>'+esc(t)+'</option>'}
+const employees=()=>admin?'<select aria-label="Employee" id="employee">'+opt('','All employees',filter)+team().map(u=>opt(u.id,u.name,filter)).join('')+'</select>':''
+const projects=()=>'<select id="proj" aria-label="Project">'+opt('','All projects',projectFilter)+db.projects.filter(x=>admin||find(me)?.projects.includes(x.id)).map(k=>opt(k.id,k.name,projectFilter)).join('')+'</select>'
+const period=()=>button('period',esc(selection)+icon('ChevronDown',14),'CalendarDays')
+const exporter=()=>button('export','Export report','Download','','btn primary')
+const monthInput=()=>'<input aria-label="Pay month" type="month" id="month" value="'+month+'">'
+function table(cols,rows,msg='No records in this period'){
+ return '<div class="scroll"><table><thead><tr>'+cols.map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(t=>'<td>'+t+'</td>').join('')+'</tr>').join('')+'</tbody></table>'+(rows.length?'':'<div class="empty">'+icon('Inbox',26)+esc(msg)+'</div>')+'</div>'
+}
+const box=(title,html,tools='')=>'<section><div class="row pad"><h2>'+title+'</h2><div class="flex">'+tools+'</div></div>'+html+'</section>'
+const sum=(arr,key)=>arr.reduce((a,v)=>a+v[key],0)
+function currencyTotal(rows){
+ const map={}
+ for(const [code,c] of rows)map[code]=(map[code]||0)+c
+ return Object.entries(map).map(([k,v])=>cash(v,k)).join(' + ')||cash(0)
+}
+function stats(cards){return '<div class="cards">'+cards.map(([name,val,ico,desc],i)=>'<section><div class="flex"><span class="tile av'+i+'">'+icon(ico,19)+'</span>'+name+'</div><strong>'+val+'</strong><small>'+desc+'</small></section>').join('')+'</div>'}
+function graph(users){
+ const first=plus(monday(to),week*7)
+ const days=Array.from({length:7},(_,i)=>plus(first,i))
+ const bars=days.map(d=>{
+  const arr=users.map(u=>totals(u,...span(d,d),now(),projectFilter))
+  return {work:sum(arr,'time')/H,rest:sum(arr,'rest')/H}
+ })
+ const high=Math.max(4,...bars.map(v=>v.work+v.rest)),step=Math.ceil(high/4)
+ return box('Working hours','<div class="legend"><i></i>Work time<i></i>Breaks</div><div class="chart">'+Array.from({length:5},(_,i)=>'<div class="gridline" style="bottom:'+i*25+'%"><span>'+i*step+'h</span></div>').join('')+bars.map((v,i)=>'<div class="bar" title="'+daystr(days[i])+' · '+hours(v.work*H)+' worked, '+hours(v.rest*H)+' break"><div style="height:'+v.rest*25/step+'%"></div><div style="height:'+v.work*25/step+'%"></div><small class="'+(days[i]===today()?'green':'')+'">'+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][i]+'</small></div>').join('')+'</div>',ib('prev','ChevronLeft','Earlier week')+'<small>'+fmt(Date.parse(first)+12*H,{month:'short',day:'numeric'})+' – '+fmt(Date.parse(days[6])+12*H,{month:'short',day:'numeric'})+'</small>'+ib('next','ChevronRight','Next week'))
+}
+function donut(users){
+ const rows=db.projects.map((k,i)=>[k.name,sum(users.map(u=>totals(u,...span(from,to),now(),k.id)),'time'),colors[i%6]]).filter(r=>r[1]>0).sort((a,b)=>b[1]-a[1])
+ const t=rows.reduce((a,r)=>a+r[1],0);let pos=0
+ const stops=rows.map(([name,v,c])=>{let start=pos;pos+=100*v/t;return c+' '+start+'% '+pos+'%'}).join(',')
+ return box('Time by project','<div class="distribution"><div class="ring" style="background:conic-gradient('+(stops||'var(--line) 0% 100%')+')"><div><b>'+hours(t)+'</b><small>Total time</small></div></div><div class="keys">'+(rows.map(([name,v,c])=>'<div><i style="background:'+c+'"></i><span>'+esc(name)+'</span><b>'+Math.round(100*v/t)+'%</b></div>').join('')||'<small>No hours tracked</small>')+'</div></div>','<small>'+esc(selection)+'</small>')
+}
+function dashboard(users){
+ const data=users.map(u=>totals(u,...span(from,to),now())),work=users.filter(u=>workStatus(u)[0]==='Working').length,rest=users.filter(u=>paused(active(u))).length
+ const pay=currencyTotal(users.map(u=>[u.currency,payroll(u,month,db.policy.zone,now()).net]))
+ return stats([['Total employees',users.length,'UsersRound',users.filter(u=>!active(u)).length+' offline'],['Working now',work,'MonitorCheck','<span class="live"></span>'+rest+' on break'],['Hours worked',hours(sum(data,'time')),'Clock3',esc(selection)+' · '+hours(sum(data,'rest'))+' breaks'],['Est. payroll',pay,'Wallet',fmt(Date.parse(month+'-15'),{month:'long',year:'numeric'})]])+'<div class="charts">'+graph(users)+donut(users)+'</div>'+activity(users)
+}
+function activity(users){
+ const data=users.map(u=>{
+  const s=active(u),v=totals(u,...span(from,to),now())
+  return [person(u),pill(...workStatus(u)),s?esc(project(s.project)):'—','<b>'+hours(v.time)+'</b>',hours(v.rest),s?.lastShot?clock(s.lastShot):s&&u.monitor&&!s.sharing&&!paused(s)?pill('Inactive',1):'—',ib('detail','ChevronRight','View employee',u.id)]
+ })
+ return box('Team activity <span class="count">'+users.length+'</span>',table(['Employee','Status','Current project','Hours worked','Breaks','Last capture',''],data),button('nav','View employees '+icon('ArrowRight',15),'','Employees','link'))
+}
+function tracker(u){
+ const s=active(u),p=paused(s),v=totals(u,...span(today(),today()),now()),w=totals(u,...span(monday(today()),today()),now()),pay=payroll(u,today().slice(0,7),db.policy.zone,now())
+ const running=s?'<h2>'+esc(project(s.project))+' · '+esc(s.task)+'</h2>':'<div class="flex"><select aria-label="Assigned project" id="taskProject">'+db.projects.filter(k=>u.projects.includes(k.id)).map(k=>opt(k.id,k.name)).join('')+'</select><input id="task" placeholder="What are you working on?" maxlength="240"></div>'
+ const controls=!s?button('start','Start timer','Play','','btn lime'):button(p?'resume':'break',p?'Resume':'Take break',p?'Play':'Coffee','','btn lime')+button('stop','Stop timer','Square','','btn glass')
+ return '<section class="hero"><div class="row"><div><div class="label">'+(s?p?'On break':'Tracking time':'Ready to work')+'</div><div id="ticker">'+timer(s?elapsed(s,now()).time:0)+'</div></div><div class="flex">'+controls+'</div></div>'+running+'<div class="privacy">'+icon('ShieldCheck',16)+(u.monitor?(stream?'Sharing is active':s&&!p?'Sharing inactive in this tab':'Screen capture')+' · '+db.policy.min+'–'+db.policy.max+' min intervals'+(s&&!p?button(stream?'unshare':'reshare',stream?'Stop sharing':'Share screen','','','link'):''):'Screen capture is off for this account')+'</div></section>'+stats([['Today',hours(v.time),'Clock3',hours(v.rest)+' on break'],['This week',hours(w.time),'CalendarDays',u.target+'h weekly target'],['Monthly earnings',cash(pay.net,u.currency),'Wallet','Estimated gross + adjustments'],['Outstanding',cash(pay.due,u.currency),'Banknote','Current month']])+'<div class="charts">'+graph([u])+donut([u])+'</div>'+timesheets([u],true)
+}
+
+;
+function timesheets(users,recent=false){
+ let data=[]
+ for(const u of users)for(const s of recent?u.sessions.slice(0,5):totals(u,...span(from,to),now(),projectFilter).sessions){
+  const v=elapsed(s,now())
+  data.push([s.start,[...(admin?[person(u)]:[]),fmt(s.start),esc(project(s.project))+'<small>'+esc(s.task)+'</small>',clock(s.start),s.end?clock(s.end)+(date(s.end)!==date(s.start)?' +1d':''):pill(...workStatus(u)),hours(v.rest),'<b>'+hours(v.time)+'</b>'+(s.adjusted!=null?'<small>Corrected</small>':''),s.end?ib('correct','Pencil','Request correction',s.id):'']])
+ }
+ return box(recent?'Recent sessions':'Work sessions',table([...(admin?['Employee']:[]),'Date','Project / task','Start','End','Break','Worked',''],data.sort((a,b)=>b[0]-a[0]).map(x=>x[1])),recent?button('nav','See all','','Timesheets','link'):projects())
+}
+function pays(users){
+ const rows=users.map(u=>[u,payroll(u,month,db.policy.zone,now())])
+ if(!admin)return payDetail(...rows[0])
+ return box('Monthly payroll',table(['Employee','Hours','Base pay','Adjustments','Net pay','Paid','Balance','State',''],rows.map(([u,p])=>[person(u),hours(p.time),...[p.base,p.adjust,p.net,p.paid,p.due].map(c=>cash(c,p.currency)),p.locked?pill('Approved'):pill('Estimate',1),ib('pay','ChevronRight','Review payroll',u.id)])))+box('Payment history',ledger(rows))
+}
+const ledger=rows=>table(['Employee','Date','Type','Reason','Amount'],rows.flatMap(([u,p])=>p.rows.map(l=>[esc(u.name),fmt(l.at),esc(l.kind),esc(l.reason),cash(l.amount,p.currency)])),'No transactions this month')
+function payDetail(u,p=payroll(u,month,db.policy.zone,now())){
+ const amt=n=>cash(n,p.currency)
+ return '<div class="payslip">'+person(u)+'<p>'+month+' · '+(p.locked?'Approved':'Estimate')+' · '+amt(p.rate)+' '+p.type.toLowerCase()+'</p>'+[['Hours worked',hours(p.time)],['Unpaid breaks',hours(p.rest)],['Overtime',hours(p.ot)],['Base pay',amt(p.base)],['Overtime premium',amt(p.extra)],['Gross pay',amt(p.gross)],['Adjustments',amt(p.adjust)],['Net payable',amt(p.net)],['Paid',amt(p.paid)],['Balance',amt(p.due)]].map(([n,v])=>'<div class="row"><span>'+n+'</span><b>'+v+'</b></div>').join('')+'<div class="flex">'+button('print','Print / PDF','FileDown')+(admin?button('entry','Record entry','Plus',u.id,'btn primary')+(!p.locked&&month<today().slice(0,7)?button('lock','Finalize','LockKeyhole',u.id):''):'')+'</div></div>'+ledger([[u,p]])
+}
+function scheduleTable(users){
+ return box('Recurring shifts',table(['Employee','Working days','Local shift','Timezone','Weekly target',''],users.map(u=>[person(u),u.days.map(d=>['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d]).join(', '),u.start+' – '+u.finish+(u.finish<=u.start?' +1d':''),esc(u.zone),u.target+'h',admin?ib('edit','Pencil','Edit shift',u.id):''])))
+}
+function attendance(users){
+ const rows=[]
+ for(let d=from;d<=to;d=plus(d,1))for(const u of users){
+  const a=midnight(d,u.zone),b=midnight(plus(d,1),u.zone),v=totals(u,a,b,now()),s=v.sessions[0],scheduled=u.days.includes(new Date(d).getUTCDay())
+  if(u.joined>b)continue
+  const localTime=s?new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:u.zone}).format(s.start):null
+  const state=s?scheduled&&localTime>u.start&&s.start>=a?pill('Late',1):pill('Present'):!scheduled?pill('Day off',3):b>now()?pill('Scheduled',2):pill('Absent',4)
+  rows.push([person(u),daystr(d),scheduled?u.start+' – '+u.finish:'Day off',localTime||'—',hours(v.time),state])
+ }
+ return box('Attendance by local date',table(['Employee','Date','Shift','First start','Worked','Status'],rows))
+}
+function requests(users){
+ return box('Time corrections',table(['Employee','Shift','Requested time','Reason','Status',''],users.flatMap(u=>u.requests.map(r=>[person(u),fmt(u.sessions.find(s=>s.id===r.session).start),hours(r.minutes*60000),esc(r.reason),pill(r.status,r.status==='Approved'?0:r.status==='Pending'?1:4),admin&&r.status==='Pending'?ib('approve','Check','Approve',r.id)+ib('reject','X','Reject',r.id):'']))),'','')
+}
+function logRows(users){
+ return [...users.flatMap(u=>u.log.map(l=>({...l,name:u.name}))),...(admin?db.audit:[])].sort((a,b)=>b.at-a.at)
+}
+function logTable(users){
+ return table(['When','Employee','Activity','By'],logRows(users).map(l=>[fmt(l.at)+' '+clock(l.at),esc(l.name||'Company'),esc(l.detail),esc(l.actor)]),'No recent activity')
+}
+function reports(users){
+ return box('Time by employee',table(['Employee','Sessions','Worked','Breaks','Overtime*','Hourly base'],users.map(u=>{
+  const v=totals(u,...span(from,to),now(),projectFilter)
+  return [person(u),v.sessions.length,hours(v.time),hours(v.rest),hours(v.ot),u.type==='Hourly'?cash(v.base,u.currency):'Monthly']
+ })),projects())+'<p>* Weekly hours above target within this selection. Payroll uses the full pay month.</p><div class="charts">'+graph(users)+donut(users)+'</div>'+timesheets(users)
+}
+function gallery(users){
+ const [a,b]=span(from,to)
+ const shots=db.shots.filter(x=>x.at>=a&&x.at<b&&x.at>now()-db.policy.days*DAY&&users.some(u=>x.owner===u.id)&&(!projectFilter||x.project===projectFilter)).sort((x,y)=>y.at-x.at)
+ shotPage=Math.min(shotPage,Math.max(0,Math.ceil(shots.length/12)-1))
+ const cards=shots.slice(shotPage*12,shotPage*12+12).map(x=>'<button class="shot" data-act="view" data-id="'+x.id+'">'+('<div class="private">'+icon('LockKeyhole')+'Open private capture</div>')+'<div class="row"><b>'+esc(find(x.owner).name)+'</b>'+clock(x.at)+'</div><small>'+fmt(x.at)+' · '+esc(project(x.project))+'</small>'+(x.flag?pill('Flagged',4):'')+'</button>').join('')
+ return box('Screenshots ('+shots.length+')',cards?'<div class="gallery">'+cards+'</div><div class="flex pad">'+ib('older','ChevronLeft','Previous page')+(shotPage+1)+' / '+Math.ceil(shots.length/12)+ib('newer','ChevronRight','Next page')+'</div>':'<div class="empty">No captures in this period</div>',projects())+'<p>Private captures expire after '+db.policy.days+' days. '+('Administrator views are logged.')+'</p>'
+}
+function settingsView(){
+ const p=db.policy,u=find(me)
+ if(!admin)return box('My profile','<div class="pad">'+person(u)+'<p>'+esc(u.email)+' · '+esc(u.zone)+'</p><p>'+u.projects.map(id=>esc(project(id))).join(' · ')+'</p>'+disclosure()+'</div>')
+ return box('Screenshot policy','<div class="pad">'+form('settings',input('min','Minimum interval (min)',p.min,'number')+input('max','Maximum interval (min)',p.max,'number')+input('quality','WebP quality (%)',p.quality,'number')+input('width','Max width (px)',p.width,'number')+input('days','Retention (days)',p.days,'number')+check('blur','Blur before upload',p.blur),'Save policy')+disclosure()+'</div>')+box('Workspace','<div class="pad">Payroll timezone · '+esc(p.zone)+'<p>'+('Firebase · Google sign-in · Invite only')+'</p></div>')
+}
+function paint(){
+ if(!me)return
+ if(!admin&&!find(me))return
+ if(!admin&&find(me).archived){stopStream();me='';login('This account is inactive.');return}
+ if(stream&&ownerSession&&(!active(find(me))||paused(active(find(me)))||active(find(me)).id!==ownerSession||!active(find(me)).sharing))stopStream()
+ const keep=['task','taskProject','search'].map(id=>[id,document.getElementById(id)?.value,document.activeElement?.id===id])
+ const users=selected(),old=document.querySelector('.scroll')?.scrollLeft||0
+ let title=page,tools='',out=''
+ switch(page){
+  case 'Overview':title='Team overview';tools=period()+exporter();out=dashboard(team().filter(u=>!u.archived));break
+  case 'Time tracker':title='Welcome, '+esc(userName.split(' ')[0]);out=tracker(find(me));break
+  case 'Employees':tools=button('add','Add employee','UserRoundPlus','','btn primary')
+   out=box('Employee directory',table(['Employee','Email','Status','Pay rate','Capture',''],team().filter(u=>(u.name+u.email).toLowerCase().includes(term.toLowerCase())).map(u=>[person(u),esc(u.email),pill(...workStatus(u)),cash(u.rate,u.currency)+' / '+(u.type==='Hourly'?'hr':'mo'),u.monitor?'Enabled':'Off',ib('edit','Pencil','Edit employee',u.id)+ib('detail','ChevronRight','View details',u.id)])),'<input id="search" placeholder="Search employees" value="'+esc(term)+'">');break
+  case 'Timesheets':case 'Attendance':case 'Screenshots':case 'Reports':
+   tools=employees()+period()+(page==='Screenshots'?'':exporter())
+   out=({'Timesheets':timesheets,'Attendance':attendance,'Screenshots':gallery,'Reports':reports})[page](users);break
+  case 'Payroll':case 'My salary':tools=monthInput()+(admin?exporter():'');out=pays(team());break
+  case 'Schedules':out=scheduleTable(team());break
+  case 'Projects':tools=button('project','Add project','Plus','','btn primary')
+   out=box('Clients and projects',table(['Project','Client','Assigned employees'],db.projects.map(k=>[esc(k.name),esc(k.client),team().filter(u=>u.projects.includes(k.id)).map(u=>esc(u.name)).join(', ')])));break
+  case 'Requests':out=requests(team())+'<p>Use the pencil on a completed timesheet row to request a correction.</p>';break
+  case 'Activity log':out=box('Recent activity',logTable(team()));break
+  case 'Settings':out=settingsView();break
+ }
+ root.innerHTML=frame(out,title,tools)
+ for(const [id,value,focused] of keep){const node=document.getElementById(id);if(node&&value!=null){node.value=value;if(focused){node.focus();if(node.type==='text')node.setSelectionRange(value.length,value.length)}}}
+ if($('.scroll'))$('.scroll').scrollLeft=old
+}
+
+;
+const input=(name,label,val='',type='text',attrs='')=>'<label>'+label+'<input required type="'+type+'" name="'+name+'" value="'+esc(val)+'" '+(type==='number'?'step="any" ':'')+attrs+'></label>'
+const check=(name,label,on,value='yes')=>'<label class="check"><input type="checkbox" name="'+name+'" value="'+esc(value)+'" '+(on?'checked':'')+'>'+esc(label)+'</label>'
+const dropdown=(name,label,options,val)=>'<label>'+label+'<select name="'+name+'">'+options.map(k=>opt(k,k,val)).join('')+'</select></label>'
+const form=(action,html,submit,id='')=>'<form data-action="'+action+'" data-id="'+esc(id)+'"><div class="fields">'+html+'</div><div class="end"><button class="btn primary">'+submit+'</button></div></form>'
+function disclosure(){
+ const p=db.policy
+ return '<p>While you work, this app takes a still image of the window or screen you choose every '+p.min+'–'+p.max+' minutes at random. You and authorized administrators can review captures for work verification. Retention is '+p.days+' days.</p><p>Choose a work window without guest, payment or personal details. '+(p.blur?'Blur is enabled. ':'')+'No audio or webcam is recorded. Breaks and stops end sharing. You can stop sharing at any time and flag sensitive images. Missed captures do not reduce pay.</p>'
+}
+function edit(u){
+ const v=u||{name:'',title:'',email:'',rate:500,currency:'USD',zone:'Asia/Karachi',target:40,ot:0,start:'09:00',finish:'17:00',days:[1,2,3,4,5],monitor:true,projects:[]}
+ openModal(u?'Edit employee':'Add employee','<p>Access requires the exact Google account below. Share the site address with the employee after saving.</p>'+form(u?'edit':'create',
+ input('name','Full name',v.name)+input('email','Google email',v.email,'email',u?'readonly':'')+input('title','Job title',v.title)+dropdown('zone','Shift timezone',[...new Set([v.zone,'Asia/Karachi','America/New_York','America/Chicago','America/Los_Angeles','Europe/London','Europe/Rome','Australia/Sydney','UTC'])],v.zone)+dropdown('type','Pay type',['Hourly','Monthly'],v.type)+input('rate','Rate',v.rate/100,'number')+dropdown('currency','Currency',['USD','PKR','GBP','EUR','AUD','CAD'],v.currency)+input('target','Weekly hours',v.target,'number')+input('start','Shift start',v.start,'time')+input('finish','Shift end',v.finish,'time')+input('ot','Hourly OT multiplier (0 = off)',v.ot,'number')+check('monitor','Screen capture',v.monitor)+'<div class="full">Working days<div class="wrap">'+['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map((d,i)=>check('days',d,v.days.includes(i),i)).join('')+'</div></div><div class="full">Assigned projects<div class="wrap">'+(db.projects.map(k=>check('projects',k.name,v.projects.includes(k.id),k.id)).join('')||'Add a project in Projects.')+'</div></div>'+(u?check('archived','Deactivate employee',v.archived):''),'Save employee',u?.id),true)
+}
+function detail(u){
+ openModal('Employee details',person(u)+'<p>'+esc(u.email)+' · '+cash(u.rate,u.currency)+' '+u.type.toLowerCase()+'</p><div class="flex">'+button('edit','Edit','Pencil',u.id)+button('pay','Payroll','Wallet',u.id)+button('gallery','Screenshots','Monitor',u.id)+(active(u)?button('end','End session','Square',u.id):'')+'</div>'+timesheets([u],true),true)
+}
+function periodDialog(){
+ openModal('Reporting period','<div class="wrap">'+['Today','Yesterday','This week','Last 7 days','This month','Last month'].map(t=>button('range',t,'',t)).join('')+'</div>'+form('dates',input('from','From',from,'date')+input('to','To',to,'date'),'Apply dates'))
+}
+function range(t){
+ const d=today(),first=d.slice(0,7)+'-01'
+ ;[from,to]=({'Today':[d,d],'Yesterday':[plus(d,-1),plus(d,-1)],'This week':[monday(d),d],'Last 7 days':[plus(d,-6),d],'This month':[first,d],'Last month':[plus(first,-1).slice(0,7)+'-01',plus(first,-1)]})[t]
+ selection=t;week=shotPage=0;closeModal();paint()
+}
+function download(){
+ const rows=[...document.querySelectorAll('article table tr')].map(tr=>[...tr.children].map(el=>{
+  let val=el.innerText.replace(/\n/g,' ').trim()
+  if(/^[=+@\-]/.test(val))val="'"+val
+  return '"'+val.replace(/"/g,'""')+'"'
+ }).join(','))
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.join('\r\n')],{type:'text/csv;charset=utf-8'}))
+ a.download='CoHaven-'+page+'-'+(page==='Payroll'?month:from+'-'+to)+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+}
+function consent(action){
+ if(action==='start'&&(!$('#taskProject').value||!$('#task').value.trim()))throw Error('Choose an assigned project and enter your task first.')
+ if(!find(me).monitor)return begin(action,false)
+ openModal('Share a work window',disclosure()+'<div class="wrap">'+button('begin','Choose screen & continue','Monitor',action,'btn primary')+button('close','Cancel')+'</div>')
+}
+async function begin(action,sharing){
+ const args=action==='start'?{task:$('#task').value,project:$('#taskProject').value}:{session:active(find(me)).id}
+ try{
+  if(sharing)await share()
+  const r=await send(action,{...args,sharing})
+  if(sharing&&stream?.active)schedule(args.session||r.id)
+  closeModal();paint()
+ }catch(e){stopStream();throw e}
+}
+function sessionOwner(id){return team().find(u=>u.sessions.some(x=>x.id===id))}
+async function act(a,id){
+ const u=find(id)
+ switch(a){
+ case 'nav':page=id;filter=projectFilter=term='';week=shotPage=0;closeModal();document.body.classList.remove('menu');paint();window.scrollTo(0,0);break
+ case 'menu':document.body.classList.toggle('menu');break
+ case 'theme':localStorage.setItem('theme',document.body.classList.toggle('dark')?'dark':'light');paint();break
+ case 'google':await fb.signInWithPopup(auth,new fb.GoogleAuthProvider());break
+ case 'logout':
+  if(stream)await interrupt()
+  closeModal()
+  await fb.signOut(auth)
+  break
+
+ case 'close':closeModal();break
+ case 'period':periodDialog();break
+ case 'range':range(id);break
+ case 'prev':week--;paint();break
+ case 'next':week++;paint();break
+ case 'older':shotPage=Math.max(0,shotPage-1);paint();break
+ case 'newer':shotPage++;paint();break
+ case 'detail':detail(u);break
+ case 'gallery':page='Screenshots';filter=id;closeModal();paint();break
+ case 'bell':openModal('Notifications',logTable(team()),true);break
+ case 'add':edit();break
+ case 'edit':edit(u);break
+ case 'project':openModal('Add project',form('project',input('name','Project')+input('client','Client'),'Create project'));break
+ case 'start':case 'resume':await consent(a);break
+ case 'reshare':await consent('sharing');break
+ case 'begin':await begin(id,true);break
+ case 'unshare':await interrupt();break
+ case 'end':openModal('End this work session?','<p>This records the current time as the end of '+esc(u.name)+'’s shift.</p>'+button('stop','End session','Square',id,'btn primary'));break
+ case 'stop':case 'break':{
+  const session=active(u||find(me)).id
+  stopStream();closeModal()
+  await send(a,{who:id||me,session});paint();break
+ }
+ case 'pay':openModal('Payroll · '+month,payDetail(u),true);break
+ case 'entry':openModal('Record entry · '+month,form('entry',dropdown('kind','Type',['Payment','Bonus','Deduction','Advance','Reimbursement'])+input('amount','Amount ('+u.currency+')','','number')+input('reason','Reason / reference'),'Record',id));break
+ case 'lock':openModal('Finalize '+month+'?',form('lock','<p class="full">Lock hours and compensation for '+esc(u.name)+'. Only payments can be added afterward.</p>','Approve and lock',id));break
+ case 'print':window.print();break
+ case 'export':openModal('Export report','<p>Export the visible tables or save this view as a PDF through the print dialog.</p><div class="flex">'+button('csv','CSV for Excel','Download')+button('pdf','Print / PDF','FileDown')+'</div>');break
+ case 'pdf':closeModal();window.print();break
+ case 'csv':closeModal();download();break
+ case 'correct':{
+  const s=sessionOwner(id).sessions.find(s=>s.id===id)
+  openModal('Request time correction',form('request',input('minutes','Total worked minutes',Math.round(elapsed(s).time/60000),'number')+input('reason','Reason'),'Submit request',id));break
+ }
+ case 'approve':case 'reject':await send('review',{request:id,approve:a==='approve',who:team().find(u=>u.requests.some(x=>x.id===id)).id});break
+ case 'view':{
+  const x=db.shots.find(x=>x.id===id)
+  const data=await send('view',{id})
+  if(!data)throw Error('Capture unavailable')
+  openModal('Capture · '+fmt(x.at)+' · '+clock(x.at),('<img class="capture" alt="Authorized work screen" src="data:image/webp;base64,'+esc(data)+'">')+'<p>'+esc(find(x.owner).name)+' · '+esc(x.task)+'</p>'+(x.flag?'<p>Flagged · '+esc(x.flag)+'</p>':form('flag',input('reason','Privacy concern'),'Flag for review',id)),true);break
+ }
+ }
+}
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('[data-act]')
+ if(!b||b.disabled)return
+ b.disabled=true
+ try{await act(b.dataset.act,b.dataset.id)}catch(e){notice(e.message)}finally{b.disabled=false}
+})
+document.addEventListener('submit',async e=>{
+ e.preventDefault()
+ const f=e.target,{action,id}=f.dataset,d=new FormData(f),v=Object.fromEntries(d)
+ for(const input of f.querySelectorAll('[type=number]'))v[input.name]=Number(input.value)
+ f.querySelector('button').disabled=true
+ try{
+  if(action==='dates'){
+   Core.ok(v.from<=v.to&&Date.parse(v.to)-Date.parse(v.from)<=366*DAY,'Select an ordered range of up to one year')
+   from=v.from;to=v.to;selection=from.slice(5)+' – '+to.slice(5);week=shotPage=0;closeModal();paint();return
+  }
+  if(['edit','create'].includes(action)){v.days=d.getAll('days').map(Number);v.projects=d.getAll('projects')}
+  if(action==='settings')v.zone=db.policy.zone
+  await send(action,{...v,...(action==='request'?{session:id,who:sessionOwner(id).id}:action==='flag'?{id}:{who:id||me}),month})
+  closeModal();notice('Saved');paint()
+ }catch(e){notice(e.message)}finally{f.querySelector('button').disabled=false}
+})
+document.addEventListener('change',e=>{
+ const {id,value}=e.target
+ if(id==='month'&&value)month=value
+ else if(id==='employee')filter=value
+ else if(id==='proj')projectFilter=value
+ else return
+ shotPage=0;paint()
+})
+document.addEventListener('input',e=>{if(e.target.id==='search'){term=e.target.value;paint()}})
+
+window.addEventListener('offline',()=>notice('Offline · reconnect to save changes. Check your open timer.'))
+window.addEventListener('pagehide',stopStream)
+setInterval(()=>{
+ if(!me||admin||!find(me))return
+ const s=active(find(me))
+ if(s&&$('#ticker'))$('#ticker').textContent=timer(elapsed(s,now()).time)
+},1000)
+setInterval(async()=>{
+ if(!me)return
+ if(!admin&&find(me)&&active(find(me))){
+  const s=active(find(me))
+  try{await send('heartbeat',{session:s.id})}catch(e){notice('Check connection · '+e.message)}
+ }
+
+ if(!modal.open&&!document.activeElement?.matches('input,select'))paint()
+},60000)
+if(localStorage.getItem('theme')==='dark')document.body.classList.add('dark')
+cloud().catch(e=>login('Unable to connect. '+e.message))
+</script></body></html>
