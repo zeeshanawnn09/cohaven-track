@@ -31,6 +31,16 @@ dialog{width:min(495px,93vw);padding:25px;max-height:90dvh;box-shadow:0 25px 80p
 @media(max-width:525px){header .flex{gap:3px}header strong{font-size:12px}.switch{padding:0 7px;font-size:11px}.cards .flex{font-size:12px}.tile{width:26px;height:26px}.cards section{padding:12px}.cards small{font-size:11px}.cards strong{font-size:21px}.keys>div{font-size:11px}.fields{grid-template-columns:1fr}.hero select{max-width:100%;width:100%}dialog{padding:17px}.pad h2{font-size:15px}.pad .link{font-size:12px}.ring b{font-size:15px}.hero .btn{padding:0 10px}.distribution{gap:6%}.gallery{padding:0 14px 10px}}
 @media print{aside,header,.btn,.ib,.link,#toast,.hero{display:none!important}main{margin:0}body:has(dialog[open]) #root{display:none}dialog[open]{position:static;max-height:none;width:100%;overflow:visible;border:none;box-shadow:none}body,body.dark{--text:black;--card:white;--line:#ddd;--bg:white;--muted:#444}.scroll{overflow:visible}table{white-space:normal;font-size:10px}td,th{padding:6px!important}.charts,.cards,section{break-inside:avoid}@page{size:landscape;margin:12mm}}
 
+.project-row{padding:18px 23px;border-top:1px solid var(--line);gap:18px;overflow-wrap:anywhere}
+.project-row>div:first-child{width:30%}.project-row>div:nth-child(2){flex:1;color:var(--muted)}
+.project-row small{display:block;margin-top:5px}
+.danger{color:#b13333}.dark .danger{color:#ffaaa5}
+#inlineProject{margin-top:12px}.check{overflow-wrap:anywhere}
+button:disabled{cursor:not-allowed;opacity:.6}
+@media(max-width:700px){.project-row{align-items:flex-start;flex-direction:column;gap:10px;padding:16px}.project-row>div:first-child{width:100%}}
+
+.heading>.flex,.pad>.flex{min-width:0}.heading,.hero h2,.keys span,dialog h2{overflow-wrap:anywhere}.heading select,.pad select{max-width:min(225px,100%)}.cards strong{overflow-wrap:anywhere}
+
 .login{background:radial-gradient(ellipse at 80% 20%,#b3efd62c,transparent 56%),linear-gradient(145deg,#0b3029,#155340);min-height:100dvh}
 .login section{padding:40px 35px;box-shadow:0 14px 72px #041f1d55;border:0;border-radius:21px}
 .login .brand{background:none;color:var(--text);padding:0;margin:0 0 34px}
@@ -74,7 +84,7 @@ const profile=(p,projects)=>{
  ok(['USD','GBP','PKR','EUR','AUD','CAD'].includes(p.currency))
  ok(['Hourly','Monthly'].includes(p.type))
  ok(Array.isArray(p.projects)&&p.projects.length<=projects.length)
- ok(p.projects.every(id=>projects.some(k=>k.id===id)))
+ ok(p.projects.every(id=>projects.some(k=>k.id===id&&!k.archived)),'Select active projects only')
  ok(/^([01]\d|2[0-3]):[0-5]\d$/.test(p.start)&&/^([01]\d|2[0-3]):[0-5]\d$/.test(p.finish))
  ok(Array.isArray(p.days)&&p.days.length<=7&&p.days.every(d=>Number.isInteger(d)&&d>=0&&d<=6))
  date(Date.now(),text(p.zone,100))
@@ -87,17 +97,26 @@ function employee(id,p,projects,now){
 }
 function totals(u,a,b,now=Date.now(),project=''){
  let time=0,rest=0,base=0,ot=0,extra=0
- const sessions=u.sessions.filter(s=>s.start<b&&(s.end||now)>a&&(!project||s.project===project)).sort((x,y)=>x.start-y.start)
- const weeks={}
- for(const s of sessions){
-  const v=elapsed(s,now,a,b)
-  time+=v.time;rest+=v.rest
-  const k=monday(date(s.start)), over=s.ot?Math.min(v.time,Math.max(0,(weeks[k]||0)+v.time-s.target*H)):0
-  weeks[k]=(weeks[k]||0)+v.time
-  ot+=over
-  if(s.type==='Hourly'){
-   base+=s.rate*v.time/H
-   extra+=s.rate*over/H*Math.max(0,s.ot-1)
+ const sessions=[]
+ const first=midnight(monday(date(a)),defaults.zone)
+ let weekEnd=first+7*DAY,used=0
+ for(const s of u.sessions.filter(s=>s.start<b&&(s.end||now)>first).sort((x,y)=>x.start-y.start)){
+  const end=Math.min(b,s.end||now),include=!project||s.project===project
+  if(include&&end>a)sessions.push(s)
+  for(let t=Math.max(first,s.start);t<end;){
+   while(t>=weekEnd){used=0;weekEnd+=7*DAY}
+   const next=Math.min(end,weekEnd,t<a?a:Infinity)
+   const v=elapsed(s,now,t,next)
+   used+=v.time
+   if(include&&t>=a){
+    const over=s.ot?Math.min(v.time,Math.max(0,used-s.target*H)):0
+    time+=v.time;rest+=v.rest;ot+=over
+    if(s.type==='Hourly'){
+     base+=s.rate*v.time/H
+     extra+=s.rate*over/H*Math.max(0,s.ot-1)
+    }
+   }
+   t=next
   }
  }
  return {time,rest,ot,base:Math.round(base),extra:Math.round(extra),sessions}
@@ -129,6 +148,7 @@ function apply(u,p,ctx){
   const info=profile(p,projects)
   ok(info.email===u.email,'Email cannot be changed')
   ok(!s||(!info.archived&&info.monitor===u.monitor),'Stop tracking before disabling the account or changing capture')
+  ok(!s||info.projects.includes(s.project),'End the open timer before unassigning its project.')
   ok(info.currency===u.currency||(!u.sessions.length&&!u.ledger.length&&!u.locks.length),'Currency is locked after first use')
   if(info.type!==u.type||info.rate!==u.rate||info.currency!==u.currency){
    unlocked(month)
@@ -163,6 +183,8 @@ function apply(u,p,ctx){
  case 'request':{
   const row=u.sessions.find(x=>x.id===p.session&&x.end)
   ok(row,'Choose a finished session')
+  ok(!u.requests.some(r=>r.session===row.id&&r.status==='Pending'),'A correction is already pending.')
+  ok(!u.locks.some(l=>l.month>=date(row.start,policy.zone).slice(0,7)&&l.month<=date(row.end-1,policy.zone).slice(0,7)),'Payroll is locked')
   u.requests.unshift({id,session:row.id,reason:text(p.reason,350),at:now,minutes:num(p.minutes,0,1440),status:'Pending'})
   log('Correction requested');break
  }
@@ -170,7 +192,7 @@ function apply(u,p,ctx){
   ok(admin);const r=u.requests.find(x=>x.id===p.request&&x.status==='Pending')
   ok(r);const row=u.sessions.find(x=>x.id===r.session)
   if(p.approve){
-   ok(row);ok(!u.locks.some(l=>l.month>=date(row.start,policy.zone).slice(0,7)&&l.month<=date(row.end,policy.zone).slice(0,7)),'Payroll is locked')
+   ok(row);ok(!u.locks.some(l=>l.month>=date(row.start,policy.zone).slice(0,7)&&l.month<=date(row.end-1,policy.zone).slice(0,7)),'Payroll is locked')
    row.adjusted=r.minutes*60000
   }
   r.status=p.approve?'Approved':'Rejected';log('Time correction · '+r.status);break
@@ -181,6 +203,7 @@ function apply(u,p,ctx){
   if(p.action==='lock'){
    unlocked(p.month);ok(p.month<month,'Finalize after the end of the month')
    ok(!s||date(s.start,policy.zone).slice(0,7)>p.month,'Close open sessions first')
+   ok(!u.requests.some(r=>r.status==='Pending'&&u.sessions.some(x=>x.id===r.session&&date(x.start,policy.zone).slice(0,7)<=p.month&&date(x.end-1,policy.zone).slice(0,7)>=p.month)),'Review pending corrections first.')
    const {rows,locked,paid,due,...snap}=v;u.locks.unshift(snap);log('Payroll approved · '+p.month);break
   }
   ok(['Payment','Deduction','Bonus','Advance','Reimbursement'].includes(p.kind))
@@ -210,7 +233,10 @@ const uid=()=>crypto.randomUUID()
 const base={policy:{...Core.defaults},projects:[],users:[],shots:[],audit:[]}
 let db=structuredClone(base),admin=false,me='',userName='',auth,fb,fire,fs,unsub=[],offset=0,epoch=0
 const now=()=>Date.now()+offset, today=()=>date(now(),db.policy.zone)
-const project=id=>db.projects.find(x=>x.id===id)?.name||'Unassigned'
+const project=id=>{
+ const k=db.projects.find(x=>x.id===id)
+ return k?k.name+(db.projects.some(x=>x.id!==id&&x.name.toLowerCase()===k.name.toLowerCase())?' · '+k.client:''):'Unassigned'
+}
 const find=id=>db.users.find(u=>u.id===id)
 const paused=s=>s?.breaks.at(-1)?.[1]===0
 const span=(a,b)=>[midnight(a,db.policy.zone),midnight(plus(b,1),db.policy.zone)]
@@ -253,7 +279,9 @@ function assemble(raw,c){
  u.log=u.log.sort((a,b)=>b.at-a.at).slice(0,100)
  return u
 }
+let waitingForStaff=false,waitingForProjects=false
 function refresh(){
+ if(waitingForStaff||waitingForProjects)return
  if([...cache.values()].some(c=>!c.ready))return
  db.users=[...cache.values()].map(c=>assemble(c.raw,c))
  db.shots=[...cache.values()].flatMap(c=>c.shots)
@@ -262,7 +290,7 @@ function refresh(){
 }
 function subscribe(ref,fn){
  const generation=epoch
- unsub.push(fs.onSnapshot(ref,s=>{
+ unsub.push(fs.onSnapshot(ref,{includeMetadataChanges:true},s=>{
   if(epoch!==generation||s.metadata.hasPendingWrites)return
   try{fn(s)}catch(e){console.error(e);notice('Could not load workspace records. Refresh and try again.')}
  },err=>{
@@ -317,9 +345,11 @@ async function cloud(){
    admin=owner;me=email;userName=user.displayName||me
    if(admin&&!(await f.getDocFromServer(policyDoc())).exists())await f.setDoc(policyDoc(),{policy:Core.defaults,projects:[]})
    if(generation!==epoch)return
-   resetView()
-   subscribe(policyDoc(),s=>{if(s.exists()){Object.assign(db,s.data());refresh()}})
+   waitingForStaff=waitingForProjects=true;resetView()
+   subscribe(policyDoc(),s=>{if(s.exists()&&!s.metadata.fromCache){waitingForProjects=false;Object.assign(db,s.data());refresh()}})
    subscribe(admin?col('staff'):ref,s=>{
+    if(s.metadata.fromCache)return
+    waitingForStaff=false
     const staffDocs=admin?s.docs:[s]
     for(const d of staffDocs)watchUser(d.data())
     refresh()
@@ -334,9 +364,46 @@ async function cloud(){
 }
 setInterval(()=>{if(me)expire()},3600000)
 const newAudit=detail=>({at:stamp(),actor:me,detail})
+function projectFields(config,id,name,client){
+ const values={name:Core.text(name,60),client:Core.text(client?.trim()||'Internal',60)}
+ const key=s=>s.toLowerCase().replace(/\s+/g,' ')
+ const duplicate=config.projects.find(k=>k.id!==id&&key(k.name)===key(values.name)&&key(k.client)===key(values.client))
+ Core.ok(!duplicate,duplicate?.archived?'Restore this project from Removed projects.':'This project already exists for this client.')
+ return values
+}
+async function saveProject(tx,config,p,id){
+ const old=config.projects.find(k=>k.id===p.projectId)
+ const removing=p.action==='removeProject',restoring=p.action==='restoreProject'
+ Core.ok(old?!!old.archived===restoring:!p.projectId&&!removing&&!restoring,'Project changed. Reopen Projects.')
+ const k=old||{id,unused:true}
+ if(!removing&&!restoring)Object.assign(k,projectFields(config,k.id,p.name,p.client))
+ const members=new Set(p.members||[])
+ Core.ok([...members].every(email=>find(email)&&!find(email).archived),'An employee is no longer available.')
+ const updates=[]
+ for(const u of db.users){
+  const assigned=u.projects.includes(k.id)
+  const wanted=!removing&&!restoring&&(u.archived?assigned:members.has(u.id))
+  if(wanted)k.unused=false
+  if(assigned===wanted)continue
+  const ref=staff(u.id),raw=(await tx.get(ref)).data()
+  Core.ok(raw&&raw.projects.includes(k.id)===assigned&&raw.archived===u.archived,'Assignments changed. Reopen Projects.')
+  if(assigned){
+   const head=(await tx.get(staff(u.id,'runtime','current'))).data()
+   Core.ok(!head||head.state==='idle'||head.project!==k.id,'End the open timer for '+raw.name+' first.')
+   k.unused=false
+  }
+  updates.push([ref,{...raw,projects:wanted?[...raw.projects,k.id]:raw.projects.filter(x=>x!==k.id)}])
+ }
+ if(!old)config.projects.push(k)
+ if(removing&&k.unused)config.projects=config.projects.filter(x=>x.id!==k.id)
+ else k.archived=removing
+ for(const [ref,data] of updates)tx.set(ref,data)
+ return (removing?'Removed':restoring?'Restored':old?'Updated':'Created')+' project · '+k.name+' · '+k.client
+}
 async function send(action,args={}){
  if(!navigator.onLine)throw Error('Reconnect before making changes.')
- const id=uid(),who=admin&&args.who?args.who:me,p={...args,action}
+ const id=uid(),who=admin&&args.who?args.who:me
+ let p={...args,action}
  const current=staff(who,'runtime','current'),parent=staff(who)
  const transact=fn=>fs.runTransaction(fire,fn)
  const context={admin,actor:me,id,now:now(),policy:db.policy,projects:db.projects}
@@ -352,7 +419,11 @@ async function send(action,args={}){
    if(action==='start'){
     Core.ok(state==='idle','Another timer is already running')
     Core.ok(u.projects.includes(p.project),'Choose an assigned project')
+    Core.ok((await tx.get(policyDoc())).data().projects.some(k=>k.id===p.project&&!k.archived),'This project is no longer available.')
+    Core.ok(!u.monitor||p.sharing,'Start screen sharing first.')
    }else Core.ok(state!=='idle'&&head?.session===session,'This session is no longer open')
+   if(action==='break'||action==='sharing')Core.ok(state==='work','This session is on break.')
+   if(action==='resume')Core.ok(state==='break','This session is already running.')
    const e={id,at:stamp(),session,action,state:action==='stop'?'idle':action==='break'?'break':'work',seq:(head?.seq||0)+1,
     sharing:!!p.sharing&&u.monitor,project:action==='start'?p.project:head.project,task:action==='start'?Core.text(p.task,240):head.task,ot:u.ot,target:u.target}
    tx.set(current,e);tx.set(staff(who,'events',id),e)
@@ -377,6 +448,7 @@ async function send(action,args={}){
  if(action==='view'||action==='flag'){
   const shot=db.shots.find(x=>x.id===p.id)
   Core.ok(shot,'Capture unavailable')
+  Core.ok(shot.at>now()-db.policy.days*DAY,'This capture has expired.')
   if(action==='flag')return fs.updateDoc(staff(shot.owner,'shots',shot.id),{flag:Core.text(p.reason,240)})
   if(admin)await fs.setDoc(doc('audit',id),newAudit('Opened capture · '+shot.owner+' · '+shot.id))
   const image=await fs.getDocFromServer(staff(shot.owner,'images',shot.id))
@@ -389,15 +461,29 @@ async function send(action,args={}){
  }
  Core.ok(admin,'Administrator required')
  await transact(async tx=>{
-  if(['settings','project'].includes(action)){
-   const config=(await tx.get(policyDoc())).data()
-   if(action==='settings'){
+  let config,detail
+  if(['project','removeProject','restoreProject','edit','create'].includes(action)){
+   config=structuredClone((await tx.get(policyDoc())).data())
+   Core.ok((config.version||0)===(p.version??db.version??0),'Project assignments changed. Reopen this form.')
+   config.version=(config.version||0)+1
+   if(['edit','create'].includes(action)){
+    const list=[...args.projects]
+    if(p.newName!=null){
+     config.projects.push({id,...projectFields(config,id,p.newName,p.newClient),unused:false})
+     list.push(id)
+    }
+    p={...p,projects:list}
+    for(const k of config.projects)if(list.includes(k.id))k.unused=false
+   }
+  }
+  if(['project','removeProject','restoreProject'].includes(action)){
+   detail=await saveProject(tx,config,p,id)
+  }else if(action==='settings'){
+    config=structuredClone((await tx.get(policyDoc())).data())
     config.policy=Core.settings(p)
-    Core.ok(Number.isInteger(config.policy.days)&&Number.isInteger(config.policy.min)&&config.policy.days<=30,'Choose whole days up to 30 and a whole minimum interval.')
-   }else config.projects.push({id,name:Core.text(p.name,60),client:Core.text(p.client,60)})
-   tx.set(policyDoc(),config)
+    Core.ok(['days','min','max','width','quality'].every(k=>Number.isInteger(config.policy[k]))&&config.policy.days<=30,'Choose whole numbers and retention up to 30 days.')
   }else if(action==='create'){
-   const email=p.email.trim().toLowerCase(),u=Core.employee(email,p,db.projects,now())
+   const email=p.email.trim().toLowerCase(),u=Core.employee(email,p,config.projects,now())
    Core.ok(email!==me,'Use a separate employee account.')
    Core.ok(!(await tx.get(staff(email))).exists(),'Employee already exists')
    tx.set(staff(email),u)
@@ -411,11 +497,12 @@ async function send(action,args={}){
     Core.ok((await tx.get(r)).data().status==='Pending','Request already reviewed')
     Core.apply(u,p,context)
     tx.update(r,{status:p.approve?'Approved':'Rejected',reviewed:stamp()})
-   }else Core.apply(u,p,context)
+   }else Core.apply(u,p,config?{...context,projects:config.projects}:context)
    u.sessions=[];u.requests=[];u.log=[{actor:me,at:now(),detail:u.log[0].detail},...raw.log].slice(0,100)
    tx.set(parent,u)
   }
-  tx.set(doc('audit',id),newAudit(action+' · '+(args.email||who)))
+  if(config)tx.set(policyDoc(),config)
+  tx.set(doc('audit',id),newAudit(detail||action+' · '+(args.email||who)))
  })
  return {id}
 }
@@ -473,7 +560,7 @@ function schedule(session){
 const $=q=>document.querySelector(q),root=$('#root'),modal=$('#modal')
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
 const icon=(name,size=18)=>'<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(icons[name]||icons.Clock).map(([tag,p])=>'<'+tag+' '+Object.entries(p).map(([k,v])=>k+'="'+v+'"').join(' ')+'/>').join('')+'</svg>'
-const button=(action,label,ico='',value='',cls='btn',extra='')=>'<button class="'+cls+'" data-act="'+action+'" data-id="'+esc(value)+'" '+extra+'>'+(ico?icon(ico):'')+label+'</button>'
+const button=(action,label,ico='',value='',cls='btn',extra='')=>'<button type="button" class="'+cls+'" data-act="'+action+'" data-id="'+esc(value)+'" '+extra+'>'+(ico?icon(ico):'')+label+'</button>'
 const ib=(a,i,title,id='')=>button(a,'',i,id,'ib','title="'+title+'" aria-label="'+title+'"')
 const fmt=(t,opt={month:'short',day:'numeric',year:'numeric'},zone=db.policy.zone)=>new Intl.DateTimeFormat('en-US',{timeZone:zone,...opt}).format(t)
 const clock=t=>fmt(t,{hour:'numeric',minute:'2-digit'})
@@ -492,7 +579,8 @@ function workStatus(u){
  return u.archived?['Archived',3]:!s?['Offline',3]:now()-s.beat>180000?['Check session',4]:paused(s)?['On break',1]:['Working',0]
 }
 let page='Overview',filter='',term='',from,to,month,selection='Today',week=0,shotPage=0,mode='Week',projectFilter='',toastTimer
-function resetView(){page=admin?'Overview':'Time tracker';filter=term=projectFilter='';from=to=today();month=to.slice(0,7);selection='Today';shotPage=week=0}
+let viewDate=''
+function resetView(){viewDate=today();page=admin?'Overview':'Time tracker';filter=term=projectFilter='';from=to=today();month=to.slice(0,7);selection='Today';shotPage=week=0}
 function notice(msg){if(modal.open){let el=modal.querySelector('.error');if(!el){el=document.createElement('p');el.className='error';el.role='alert';modal.append(el)}el.textContent=msg;el.scrollIntoView({block:'nearest'});return}$('#toast').textContent=msg;$('#toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').hidden=true,4900)}
 function openModal(title,html,wide=false){
  modal.className=wide?'wide':''
@@ -505,7 +593,7 @@ function login(message=''){
 }
 const navIcons={'Overview':'LayoutDashboard','Time tracker':'Timer','Employees':'UsersRound','Timesheets':'ClipboardList','Screenshots':'Monitor','Attendance':'CalendarDays','Schedules':'CalendarClock','Projects':'FolderKanban','Payroll':'Wallet','My salary':'Wallet','Reports':'ChartColumn','Requests':'Inbox','Settings':'Settings','Activity log':'Activity'}
 function frame(content,title,actions){
- const groups=admin?{'Workspace':['Overview','Employees','Timesheets','Screenshots'],'Management':['Attendance','Schedules','Projects','Payroll','Reports','Requests'],'System':['Activity log','Settings']}:{Workspace:['Time tracker','Timesheets','Screenshots','Attendance','Schedules'],'Account':['My salary','Requests','Settings']}
+ const groups=admin?{'Workspace':['Overview','Employees','Projects','Timesheets','Screenshots'],'Management':['Attendance','Schedules','Payroll','Reports','Requests'],'System':['Activity log','Settings']}:{Workspace:['Time tracker','Timesheets','Screenshots','Attendance','Schedules'],'Account':['My salary','Requests','Settings']}
  const unread=team().reduce((a,u)=>a+u.requests.filter(r=>r.status==='Pending').length,0)
  return '<aside>'+logo+Object.entries(groups).map(([heading,items])=>'<label>'+heading+'</label>'+items.map(n=>button('nav',n+(n==='Requests'&&unread?'<em>'+unread+'</em>':''),navIcons[n],n,'nav '+(page===n?'selected':''))).join('')).join('')+'<div class="foot">'+avatar(userName)+'<div><b>'+esc(userName)+'</b><small>'+(admin?'Administrator':'Employee')+'</small></div>'+ib('logout','LogOut','Sign out')+'</div></aside><main><header><div class="flex">'+ib('menu','Menu','Menu')+'<span class="crumb">Workspace</span><span class="crumb">'+icon('ChevronRight',14)+'</span><strong>'+page+'</strong></div><div class="flex">'+ib('theme',document.body.classList.contains('dark')?'Sun':'Moon','Toggle theme')+ib('bell','Bell','Notifications')+'</div></header><article><div class="row heading"><div><h1>'+title+'</h1><div class="sub">'+fmt(now(),{weekday:'long',month:'long',day:'numeric',year:'numeric'})+' <span>·</span> '+esc(db.policy.zone)+'</div></div><div class="flex">'+actions+'</div></div>'+content+'</article></main>'
 }
@@ -513,7 +601,7 @@ function team(){return admin?db.users:db.users.filter(u=>u.id===me)}
 function selected(){return team().filter(u=>!filter||filter===u.id)}
 function opt(v,t,sel){return '<option value="'+esc(v)+'" '+(v===sel?'selected':'')+'>'+esc(t)+'</option>'}
 const employees=()=>admin?'<select aria-label="Employee" id="employee">'+opt('','All employees',filter)+team().map(u=>opt(u.id,u.name,filter)).join('')+'</select>':''
-const projects=()=>'<select id="proj" aria-label="Project">'+opt('','All projects',projectFilter)+db.projects.filter(x=>admin||find(me)?.projects.includes(x.id)).map(k=>opt(k.id,k.name,projectFilter)).join('')+'</select>'
+const projects=()=>'<select id="proj" aria-label="Project">'+opt('','All projects',projectFilter)+db.projects.filter(x=>admin||find(me)?.projects.includes(x.id)||find(me)?.sessions.some(s=>s.project===x.id)).map(k=>opt(k.id,project(k.id)+(k.archived?' (removed)':''),projectFilter)).join('')+'</select>'
 const period=()=>button('period',esc(selection)+icon('ChevronDown',14),'CalendarDays')
 const exporter=()=>button('export','Export report','Download','','btn primary')
 const monthInput=()=>'<input aria-label="Pay month" type="month" id="month" value="'+month+'">'
@@ -539,12 +627,13 @@ function graph(users){
  return box('Working hours','<div class="legend"><i></i>Work time<i></i>Breaks</div><div class="chart">'+Array.from({length:5},(_,i)=>'<div class="gridline" style="bottom:'+i*25+'%"><span>'+i*step+'h</span></div>').join('')+bars.map((v,i)=>'<div class="bar" title="'+daystr(days[i])+' · '+hours(v.work*H)+' worked, '+hours(v.rest*H)+' break"><div style="height:'+v.rest*25/step+'%"></div><div style="height:'+v.work*25/step+'%"></div><small class="'+(days[i]===today()?'green':'')+'">'+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][i]+'</small></div>').join('')+'</div>',ib('prev','ChevronLeft','Earlier week')+'<small>'+fmt(Date.parse(first)+12*H,{month:'short',day:'numeric'})+' – '+fmt(Date.parse(days[6])+12*H,{month:'short',day:'numeric'})+'</small>'+ib('next','ChevronRight','Next week'))
 }
 function donut(users){
- const rows=db.projects.map((k,i)=>[k.name,sum(users.map(u=>totals(u,...span(from,to),now(),k.id)),'time'),colors[i%6]]).filter(r=>r[1]>0).sort((a,b)=>b[1]-a[1])
+ const rows=db.projects.filter(k=>!projectFilter||projectFilter===k.id).map((k,i)=>[project(k.id),sum(users.map(u=>totals(u,...span(from,to),now(),k.id)),'time'),colors[i%6]]).filter(r=>r[1]>0).sort((a,b)=>b[1]-a[1])
  const t=rows.reduce((a,r)=>a+r[1],0);let pos=0
  const stops=rows.map(([name,v,c])=>{let start=pos;pos+=100*v/t;return c+' '+start+'% '+pos+'%'}).join(',')
  return box('Time by project','<div class="distribution"><div class="ring" style="background:conic-gradient('+(stops||'var(--line) 0% 100%')+')"><div><b>'+hours(t)+'</b><small>Total time</small></div></div><div class="keys">'+(rows.map(([name,v,c])=>'<div><i style="background:'+c+'"></i><span>'+esc(name)+'</span><b>'+Math.round(100*v/t)+'%</b></div>').join('')||'<small>No hours tracked</small>')+'</div></div>','<small>'+esc(selection)+'</small>')
 }
 function dashboard(users){
+ const month=today().slice(0,7)
  const data=users.map(u=>totals(u,...span(from,to),now())),work=users.filter(u=>workStatus(u)[0]==='Working').length,rest=users.filter(u=>paused(active(u))).length
  const pay=currencyTotal(users.map(u=>[u.currency,payroll(u,month,db.policy.zone,now()).net]))
  return stats([['Total employees',users.length,'UsersRound',users.filter(u=>!active(u)).length+' offline'],['Working now',work,'MonitorCheck','<span class="live"></span>'+rest+' on break'],['Hours worked',hours(sum(data,'time')),'Clock3',esc(selection)+' · '+hours(sum(data,'rest'))+' breaks'],['Est. payroll',pay,'Wallet',fmt(Date.parse(month+'-15'),{month:'long',year:'numeric'})]])+'<div class="charts">'+graph(users)+donut(users)+'</div>'+activity(users)
@@ -558,19 +647,20 @@ function activity(users){
 }
 function tracker(u){
  const s=active(u),p=paused(s),v=totals(u,...span(today(),today()),now()),w=totals(u,...span(monday(today()),today()),now()),pay=payroll(u,today().slice(0,7),db.policy.zone,now())
- const running=s?'<h2>'+esc(project(s.project))+' · '+esc(s.task)+'</h2>':'<div class="flex"><select aria-label="Assigned project" id="taskProject">'+db.projects.filter(k=>u.projects.includes(k.id)).map(k=>opt(k.id,k.name)).join('')+'</select><input id="task" placeholder="What are you working on?" maxlength="240"></div>'
- const controls=!s?button('start','Start timer','Play','','btn lime'):button(p?'resume':'break',p?'Resume':'Take break',p?'Play':'Coffee','','btn lime')+button('stop','Stop timer','Square','','btn glass')
- return '<section class="hero"><div class="row"><div><div class="label">'+(s?p?'On break':'Tracking time':'Ready to work')+'</div><div id="ticker">'+timer(s?elapsed(s,now()).time:0)+'</div></div><div class="flex">'+controls+'</div></div>'+running+'<div class="privacy">'+icon('ShieldCheck',16)+(u.monitor?(stream?'Sharing is active':s&&!p?'Sharing inactive in this tab':'Screen capture')+' · '+db.policy.min+'–'+db.policy.max+' min intervals'+(s&&!p?button(stream?'unshare':'reshare',stream?'Stop sharing':'Share screen','','','link'):''):'Screen capture is off for this account')+'</div></section>'+stats([['Today',hours(v.time),'Clock3',hours(v.rest)+' on break'],['This week',hours(w.time),'CalendarDays',u.target+'h weekly target'],['Monthly earnings',cash(pay.net,u.currency),'Wallet','Estimated gross + adjustments'],['Outstanding',cash(pay.due,u.currency),'Banknote','Current month']])+'<div class="charts">'+graph([u])+donut([u])+'</div>'+timesheets([u],true)
+ const choices=db.projects.filter(k=>!k.archived&&u.projects.includes(k.id))
+ const running=s?'<h2>'+esc(project(s.project))+' · '+esc(s.task)+'</h2>':!choices.length?'<div>No projects assigned. Ask your administrator to assign a project.</div>':'<div class="flex"><select aria-label="Assigned project" id="taskProject">'+choices.map(k=>opt(k.id,project(k.id))).join('')+'</select><input id="task" placeholder="What are you working on?" maxlength="240"></div>'
+ const controls=!s?button('start','Start timer','Play','','btn lime',choices.length?'':'disabled'):button(p?'resume':'break',p?'Resume':'Take break',p?'Play':'Coffee','','btn lime')+button('stop','Stop timer','Square','','btn glass')
+ return '<section class="hero"><div class="row"><div><div class="label">'+(s?p?'On break':'Tracking time':choices.length?'Ready to work':'Awaiting assignment')+'</div><div id="ticker">'+timer(s?elapsed(s,now()).time:0)+'</div></div><div class="flex">'+controls+'</div></div>'+running+'<div class="privacy">'+icon('ShieldCheck',16)+(u.monitor?(stream?'Sharing is active':s&&!p?'Sharing inactive in this tab':'Screen capture')+' · '+db.policy.min+'–'+db.policy.max+' min intervals'+(s&&!p?button(stream?'unshare':'reshare',stream?'Stop sharing':'Share screen','','','link'):''):'Screen capture is off for this account')+'</div></section>'+stats([['Today',hours(v.time),'Clock3',hours(v.rest)+' on break'],['This week',hours(w.time),'CalendarDays',u.target+'h weekly target'],['Monthly earnings',cash(pay.net,u.currency),'Wallet','Estimated gross + adjustments'],['Outstanding',cash(pay.due,u.currency),'Banknote','Current month']])+'<div class="charts">'+graph([u])+donut([u])+'</div>'+timesheets([u],true)
 }
 
 ;
-function timesheets(users,recent=false){
+function timesheets(users,recent=false,showFilter=true){
  let data=[]
  for(const u of users)for(const s of recent?u.sessions.slice(0,5):totals(u,...span(from,to),now(),projectFilter).sessions){
-  const v=elapsed(s,now())
-  data.push([s.start,[...(admin?[person(u)]:[]),fmt(s.start),esc(project(s.project))+'<small>'+esc(s.task)+'</small>',clock(s.start),s.end?clock(s.end)+(date(s.end)!==date(s.start)?' +1d':''):pill(...workStatus(u)),hours(v.rest),'<b>'+hours(v.time)+'</b>'+(s.adjusted!=null?'<small>Corrected</small>':''),s.end?ib('correct','Pencil','Request correction',s.id):'']])
+  const v=recent?elapsed(s,now()):elapsed(s,now(),...span(from,to))
+  data.push([s.start,[...(admin?[person(u)]:[]),fmt(s.start),esc(project(s.project))+'<small>'+esc(s.task)+'</small>',clock(s.start),s.end?clock(s.end)+(date(s.end)!==date(s.start)?' +1d':''):pill(...workStatus(u)),hours(v.rest),'<b>'+hours(v.time)+'</b>'+(s.adjusted!=null?'<small>Corrected</small>':''),s.end?u.requests.some(r=>r.session===s.id&&r.status==='Pending')?pill('Pending',1):ib('correct','Pencil','Request correction',s.id):'']])
  }
- return box(recent?'Recent sessions':'Work sessions',table([...(admin?['Employee']:[]),'Date','Project / task','Start','End','Break','Worked',''],data.sort((a,b)=>b[0]-a[0]).map(x=>x[1])),recent?button('nav','See all','','Timesheets','link'):projects())
+ return box(recent?'Recent sessions':'Work sessions',table([...(admin?['Employee']:[]),'Date','Project / task','Start','End','Break',recent?'Worked':'Worked in period',''],data.sort((a,b)=>b[0]-a[0]).map(x=>x[1])),recent?button('nav','See all','','Timesheets','link'):showFilter?projects():'')
 }
 function pays(users){
  const rows=users.map(u=>[u,payroll(u,month,db.policy.zone,now())])
@@ -588,10 +678,10 @@ function scheduleTable(users){
 function attendance(users){
  const rows=[]
  for(let d=from;d<=to;d=plus(d,1))for(const u of users){
-  const a=midnight(d,u.zone),b=midnight(plus(d,1),u.zone),v=totals(u,a,b,now()),s=v.sessions[0],scheduled=u.days.includes(new Date(d).getUTCDay())
-  if(u.joined>b)continue
+  const a=midnight(d,u.zone),b=midnight(plus(d,1),u.zone),v=totals(u,a,b,now()),s=v.sessions.find(x=>x.start>=a),scheduled=u.days.includes(new Date(d).getUTCDay())
+  if(u.joined>=b||u.inactive?.some(x=>x.start<=a&&(!x.end||x.end>=b)))continue
   const localTime=s?new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:u.zone}).format(s.start):null
-  const state=s?scheduled&&localTime>u.start&&s.start>=a?pill('Late',1):pill('Present'):!scheduled?pill('Day off',3):b>now()?pill('Scheduled',2):pill('Absent',4)
+  const state=s?scheduled&&localTime>u.start&&s.start>=a?pill('Late',1):pill('Present'):v.sessions.length?pill('Continued shift',2):!scheduled?pill('Day off',3):b>now()?pill('Scheduled',2):pill('Absent',4)
   rows.push([person(u),daystr(d),scheduled?u.start+' – '+u.finish:'Day off',localTime||'—',hours(v.time),state])
  }
  return box('Attendance by local date',table(['Employee','Date','Shift','First start','Worked','Status'],rows))
@@ -609,7 +699,7 @@ function reports(users){
  return box('Time by employee',table(['Employee','Sessions','Worked','Breaks','Overtime*','Hourly base'],users.map(u=>{
   const v=totals(u,...span(from,to),now(),projectFilter)
   return [person(u),v.sessions.length,hours(v.time),hours(v.rest),hours(v.ot),u.type==='Hourly'?cash(v.base,u.currency):'Monthly']
- })),projects())+'<p>* Weekly hours above target within this selection. Payroll uses the full pay month.</p><div class="charts">'+graph(users)+donut(users)+'</div>'+timesheets(users)
+ })),projects())+'<p>* Overtime counts hours above the weekly target across all projects, starting Monday. Worked time and breaks are limited to the selected dates.</p><div class="charts">'+graph(users)+donut(users)+'</div>'+timesheets(users,false,false)
 }
 function gallery(users){
  const [a,b]=span(from,to)
@@ -623,18 +713,31 @@ function settingsView(){
  if(!admin)return box('My profile','<div class="pad">'+person(u)+'<p>'+esc(u.email)+' · '+esc(u.zone)+'</p><p>'+u.projects.map(id=>esc(project(id))).join(' · ')+'</p>'+disclosure()+'</div>')
  return box('Screenshot policy','<div class="pad">'+form('settings',input('min','Minimum interval (min)',p.min,'number')+input('max','Maximum interval (min)',p.max,'number')+input('quality','WebP quality (%)',p.quality,'number')+input('width','Max width (px)',p.width,'number')+input('days','Retention (days)',p.days,'number')+check('blur','Blur before upload',p.blur),'Save policy')+disclosure()+'</div>')+box('Workspace','<div class="pad">Payroll timezone · '+esc(p.zone)+'<p>'+('Firebase · Google sign-in · Invite only')+'</p></div>')
 }
+function projectList(){
+ const group=archived=>{
+  const list=db.projects.filter(k=>!!k.archived===archived)
+  if(archived&&!list.length)return ''
+  return box((archived?'Removed projects':'Active projects')+' <span class="count">'+list.length+'</span>',list.map(k=>{
+   const names=team().filter(u=>u.projects.includes(k.id)&&!u.archived).map(u=>esc(u.name))
+   const actions=archived?button('restoreProject','Restore','',k.id):button('project','Edit','Pencil',k.id)+button('removeProject','Remove','',k.id,'btn danger')
+   return '<div class="project-row row"><div><b>'+esc(k.name)+'</b><small>'+esc(k.client)+'</small></div><div>'+(archived?'Removed from tracking':names.join(', ')||'No employees assigned')+'</div><div class="flex">'+actions+'</div></div>'
+  }).join('')||'<div class="empty">Add a project to assign work to your team.</div>')
+ }
+ return group(false)+group(true)
+}
 function paint(){
  if(!me)return
  if(!admin&&!find(me))return
  if(!admin&&find(me).archived){stopStream();me='';login('This account is inactive.');return}
  if(stream&&ownerSession&&(!active(find(me))||paused(active(find(me)))||active(find(me)).id!==ownerSession||!active(find(me)).sharing))stopStream()
  const keep=['task','taskProject','search'].map(id=>[id,document.getElementById(id)?.value,document.activeElement?.id===id])
+ if(projectFilter&&!db.projects.some(k=>k.id===projectFilter))projectFilter=''
  const users=selected(),old=document.querySelector('.scroll')?.scrollLeft||0
  let title=page,tools='',out=''
  switch(page){
-  case 'Overview':title='Team overview';tools=period()+exporter();out=dashboard(team().filter(u=>!u.archived));break
+  case 'Overview':title='Team overview';tools=button('nav','Manage projects','FolderKanban','Projects')+period()+exporter();out=dashboard(team().filter(u=>!u.archived));break
   case 'Time tracker':title='Welcome, '+esc(userName.split(' ')[0]);out=tracker(find(me));break
-  case 'Employees':tools=button('add','Add employee','UserRoundPlus','','btn primary')
+  case 'Employees':tools=button('nav','Manage projects','FolderKanban','Projects')+button('add','Add employee','UserRoundPlus','','btn primary')
    out=box('Employee directory',table(['Employee','Email','Status','Pay rate','Capture',''],team().filter(u=>(u.name+u.email).toLowerCase().includes(term.toLowerCase())).map(u=>[person(u),esc(u.email),pill(...workStatus(u)),cash(u.rate,u.currency)+' / '+(u.type==='Hourly'?'hr':'mo'),u.monitor?'Enabled':'Off',ib('edit','Pencil','Edit employee',u.id)+ib('detail','ChevronRight','View details',u.id)])),'<input id="search" placeholder="Search employees" value="'+esc(term)+'">');break
   case 'Timesheets':case 'Attendance':case 'Screenshots':case 'Reports':
    tools=employees()+period()+(page==='Screenshots'?'':exporter())
@@ -642,13 +745,13 @@ function paint(){
   case 'Payroll':case 'My salary':tools=monthInput()+(admin?exporter():'');out=pays(team());break
   case 'Schedules':out=scheduleTable(team());break
   case 'Projects':tools=button('project','Add project','Plus','','btn primary')
-   out=box('Clients and projects',table(['Project','Client','Assigned employees'],db.projects.map(k=>[esc(k.name),esc(k.client),team().filter(u=>u.projects.includes(k.id)).map(u=>esc(u.name)).join(', ')])));break
+   out=projectList();break
   case 'Requests':out=requests(team())+'<p>Use the pencil on a completed timesheet row to request a correction.</p>';break
   case 'Activity log':out=box('Recent activity',logTable(team()));break
   case 'Settings':out=settingsView();break
  }
  root.innerHTML=frame(out,title,tools)
- for(const [id,value,focused] of keep){const node=document.getElementById(id);if(node&&value!=null){node.value=value;if(focused){node.focus();if(node.type==='text')node.setSelectionRange(value.length,value.length)}}}
+ for(const [id,value,focused] of keep){const node=document.getElementById(id);if(node&&value!=null&&(id!=='taskProject'||[...node.options].some(o=>o.value===value))){node.value=value;if(focused){node.focus();if(node.type==='text')node.setSelectionRange(value.length,value.length)}}}
  if($('.scroll'))$('.scroll').scrollLeft=old
 }
 
@@ -656,7 +759,7 @@ function paint(){
 const input=(name,label,val='',type='text',attrs='')=>'<label>'+label+'<input required type="'+type+'" name="'+name+'" value="'+esc(val)+'" '+(type==='number'?'step="any" ':'')+attrs+'></label>'
 const check=(name,label,on,value='yes')=>'<label class="check"><input type="checkbox" name="'+name+'" value="'+esc(value)+'" '+(on?'checked':'')+'>'+esc(label)+'</label>'
 const dropdown=(name,label,options,val)=>'<label>'+label+'<select name="'+name+'">'+options.map(k=>opt(k,k,val)).join('')+'</select></label>'
-const form=(action,html,submit,id='')=>'<form data-action="'+action+'" data-id="'+esc(id)+'"><div class="fields">'+html+'</div><div class="end"><button class="btn primary">'+submit+'</button></div></form>'
+const form=(action,html,submit,id='')=>'<form data-version="'+(db.version||0)+'" data-action="'+action+'" data-id="'+esc(id)+'"><div class="fields">'+html+'</div><div class="end"><button type="submit" class="btn primary">'+submit+'</button></div></form>'
 function disclosure(){
  const p=db.policy
  return '<p>While you work, this app takes a still image of the window or screen you choose every '+p.min+'–'+p.max+' minutes at random. You and authorized administrators can review captures for work verification. Retention is '+p.days+' days.</p><p>Choose a work window without guest, payment or personal details. '+(p.blur?'Blur is enabled. ':'')+'No audio or webcam is recorded. Breaks and stops end sharing. You can stop sharing at any time and flag sensitive images. Missed captures do not reduce pay.</p>'
@@ -664,7 +767,17 @@ function disclosure(){
 function edit(u){
  const v=u||{name:'',title:'',email:'',rate:500,currency:'USD',zone:'Asia/Karachi',target:40,ot:0,start:'09:00',finish:'17:00',days:[1,2,3,4,5],monitor:true,projects:[]}
  openModal(u?'Edit employee':'Add employee','<p>Access requires the exact Google account below. Share the site address with the employee after saving.</p>'+form(u?'edit':'create',
- input('name','Full name',v.name)+input('email','Google email',v.email,'email',u?'readonly':'')+input('title','Job title',v.title)+dropdown('zone','Shift timezone',[...new Set([v.zone,'Asia/Karachi','America/New_York','America/Chicago','America/Los_Angeles','Europe/London','Europe/Rome','Australia/Sydney','UTC'])],v.zone)+dropdown('type','Pay type',['Hourly','Monthly'],v.type)+input('rate','Rate',v.rate/100,'number')+dropdown('currency','Currency',['USD','PKR','GBP','EUR','AUD','CAD'],v.currency)+input('target','Weekly hours',v.target,'number')+input('start','Shift start',v.start,'time')+input('finish','Shift end',v.finish,'time')+input('ot','Hourly OT multiplier (0 = off)',v.ot,'number')+check('monitor','Screen capture',v.monitor)+'<div class="full">Working days<div class="wrap">'+['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map((d,i)=>check('days',d,v.days.includes(i),i)).join('')+'</div></div><div class="full">Assigned projects<div class="wrap">'+(db.projects.map(k=>check('projects',k.name,v.projects.includes(k.id),k.id)).join('')||'Add a project in Projects.')+'</div></div>'+(u?check('archived','Deactivate employee',v.archived):''),'Save employee',u?.id),true)
+ input('name','Full name',v.name)+input('email','Google email',v.email,'email',u?'readonly':'')+input('title','Job title',v.title)+dropdown('zone','Shift timezone',[...new Set([v.zone,'Asia/Karachi','America/New_York','America/Chicago','America/Los_Angeles','Europe/London','Europe/Rome','Australia/Sydney','UTC'])],v.zone)+dropdown('type','Pay type',['Hourly','Monthly'],v.type)+input('rate','Rate',v.rate/100,'number')+dropdown('currency','Currency',['USD','PKR','GBP','EUR','AUD','CAD'],v.currency)+input('target','Weekly hours',v.target,'number')+input('start','Shift start',v.start,'time')+input('finish','Shift end',v.finish,'time')+input('ot','Hourly OT multiplier (0 = off)',v.ot,'number')+check('monitor','Screen capture',v.monitor)+'<div class="full">Working days<div class="wrap">'+['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map((d,i)=>check('days',d,v.days.includes(i),i)).join('')+'</div></div><div class="full">Assigned projects<div class="wrap">'+(db.projects.filter(k=>!k.archived).map(k=>check('projects',project(k.id),v.projects.includes(k.id),k.id)).join('')||'No active projects.')+'</div><div id="inlineProject">'+button('inlineProject','Add project','Plus','','link')+'</div></div>'+(u?check('archived','Deactivate employee',v.archived):''),'Save employee',u?.id),true)
+}
+function projectInputs(inline=false){
+ return input(inline?'newName':'name','Project name','','text','maxlength="60"')+'<label>Client (optional)<input name="'+(inline?'newClient':'client')+'" placeholder="Internal" maxlength="60"></label>'
+}
+function projectDialog(id){
+ const k=db.projects.find(k=>k.id===id)
+ const members=team().filter(u=>!u.archived)
+ const fields=projectInputs()+'<div class="full">Assign employees<div class="wrap">'+(members.map(u=>check('members',u.name,u.projects.includes(id),u.id)).join('')||'You can assign employees after adding them.')+'</div></div>'
+ openModal(k?'Edit project':'Add project',form('project',fields,k?'Save project':'Create project',id))
+ if(k){modal.querySelector('[name=name]').value=k.name;modal.querySelector('[name=client]').value=k.client}
 }
 function detail(u){
  openModal('Employee details',person(u)+'<p>'+esc(u.email)+' · '+cash(u.rate,u.currency)+' '+u.type.toLowerCase()+'</p><div class="flex">'+button('edit','Edit','Pencil',u.id)+button('pay','Payroll','Wallet',u.id)+button('gallery','Screenshots','Monitor',u.id)+(active(u)?button('end','End session','Square',u.id):'')+'</div>'+timesheets([u],true),true)
@@ -705,7 +818,7 @@ function sessionOwner(id){return team().find(u=>u.sessions.some(x=>x.id===id))}
 async function act(a,id){
  const u=find(id)
  switch(a){
- case 'nav':page=id;filter=projectFilter=term='';week=shotPage=0;closeModal();document.body.classList.remove('menu');paint();window.scrollTo(0,0);break
+ case 'nav':if(id==='Time tracker'){from=to=today();selection='Today'}page=id;filter=projectFilter=term='';week=shotPage=0;closeModal();document.body.classList.remove('menu');paint();window.scrollTo(0,0);break
  case 'menu':document.body.classList.toggle('menu');break
  case 'theme':localStorage.setItem('theme',document.body.classList.toggle('dark')?'dark':'light');paint();break
  case 'google':await fb.signInWithPopup(auth,new fb.GoogleAuthProvider());break
@@ -723,11 +836,18 @@ async function act(a,id){
  case 'older':shotPage=Math.max(0,shotPage-1);paint();break
  case 'newer':shotPage++;paint();break
  case 'detail':detail(u);break
- case 'gallery':page='Screenshots';filter=id;closeModal();paint();break
+ case 'gallery':page='Screenshots';projectFilter='';shotPage=0;filter=id;closeModal();paint();break
  case 'bell':openModal('Notifications',logTable(team()),true);break
  case 'add':edit();break
  case 'edit':edit(u);break
- case 'project':openModal('Add project',form('project',input('name','Project')+input('client','Client'),'Create project'));break
+ case 'project':projectDialog(id);break
+ case 'inlineProject':$('#inlineProject').innerHTML='<div class="fields">'+projectInputs(true)+'</div><small>Saving the employee also creates and assigns this project.</small>'+button('cancelInline','Cancel project','','','link');break
+ case 'cancelInline':$('#inlineProject').innerHTML=button('inlineProject','Add project','Plus','','link');break
+ case 'removeProject':case 'restoreProject':{
+  const k=db.projects.find(k=>k.id===id),remove=a==='removeProject'
+  const message=remove?k.unused?'This unassigned project will be deleted.':'This removes all assignments and keeps existing hours, screenshots and payroll history. You can restore the project later.':'You can assign employees again by editing the restored project.'
+  openModal((remove?'Remove ':'Restore ')+k.name+'?',form(a,'<div class="full">'+esc(k.client)+'<p>'+message+'</p>'+button('close','Cancel')+'</div>',remove?'Remove project':'Restore project',id));break
+ }
  case 'start':case 'resume':await consent(a);break
  case 'reshare':await consent('sharing');break
  case 'begin':await begin(id,true);break
@@ -736,7 +856,7 @@ async function act(a,id){
  case 'stop':case 'break':{
   const session=active(u||find(me)).id
   stopStream();closeModal()
-  await send(a,{who:id||me,session});paint();break
+  try{await send(a,{who:id||me,session})}catch(e){paint();throw Error(e.message+' Check whether the timer is still running.')}paint();break
  }
  case 'pay':openModal('Payroll · '+month,payDetail(u),true);break
  case 'entry':openModal('Record entry · '+month,form('entry',dropdown('kind','Type',['Payment','Bonus','Deduction','Advance','Reimbursement'])+input('amount','Amount ('+u.currency+')','','number')+input('reason','Reason / reference'),'Record',id));break
@@ -768,17 +888,21 @@ document.addEventListener('submit',async e=>{
  e.preventDefault()
  const f=e.target,{action,id}=f.dataset,d=new FormData(f),v=Object.fromEntries(d)
  for(const input of f.querySelectorAll('[type=number]'))v[input.name]=Number(input.value)
- f.querySelector('button').disabled=true
+ const submit=f.querySelector('[type=submit]')
+ if(submit.disabled)return
+ submit.disabled=true
  try{
   if(action==='dates'){
    Core.ok(v.from<=v.to&&Date.parse(v.to)-Date.parse(v.from)<=366*DAY,'Select an ordered range of up to one year')
    from=v.from;to=v.to;selection=from.slice(5)+' – '+to.slice(5);week=shotPage=0;closeModal();paint();return
   }
   if(['edit','create'].includes(action)){v.days=d.getAll('days').map(Number);v.projects=d.getAll('projects')}
+  if(['project','removeProject','restoreProject','edit','create'].includes(action))v.version=Number(f.dataset.version)
+  if(['project','removeProject','restoreProject'].includes(action)){v.projectId=id;v.members=d.getAll('members')}
   if(action==='settings')v.zone=db.policy.zone
-  await send(action,{...v,...(action==='request'?{session:id,who:sessionOwner(id).id}:action==='flag'?{id}:{who:id||me}),month})
+  await send(action,{...v,...(action==='request'?{session:id,who:sessionOwner(id).id}:action==='flag'?{id}:{who:v.projectId?me:id||me}),month})
   closeModal();notice('Saved');paint()
- }catch(e){notice(e.message)}finally{f.querySelector('button').disabled=false}
+ }catch(e){notice(e.message)}finally{submit.disabled=false}
 })
 document.addEventListener('change',e=>{
  const {id,value}=e.target
@@ -799,6 +923,11 @@ setInterval(()=>{
 },1000)
 setInterval(async()=>{
  if(!me)return
+ if(today()!==viewDate&&!modal.open){
+  if(month===viewDate.slice(0,7))month=today().slice(0,7)
+  viewDate=today()
+  if(['Today','Yesterday','This week','Last 7 days','This month','Last month'].includes(selection))range(selection)
+ }
  if(!admin&&find(me)&&active(find(me))){
   const s=active(find(me))
   try{await send('heartbeat',{session:s.id})}catch(e){notice('Check connection · '+e.message)}
